@@ -13,7 +13,7 @@ export default function LoginPage() {
       <input name="password" type="password" required className="w-full border rounded px-3 py-2 mb-4 text-sm" />
       {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
       <button disabled={pending} className="w-full bg-neutral-900 text-white rounded py-2 text-sm font-medium disabled:opacity-50">{pending ? "Signing in…" : "Sign in"}</button>
-      <p className="text-xs text-neutral-400 mt-4">Demo: demo@phaseone.local / demo1234</p>
+      <p className="text-xs text-neutral-400 mt-4">Private access · Session expires after 12 hours.</p>
     </form>
   </div>;
 }
