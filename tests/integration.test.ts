@@ -7,6 +7,7 @@ import { File } from "node:buffer";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { saveLocalUpload } from "../lib/uploads";
+import { authorizeCredentials } from "../lib/credentials";
 
 const prisma = new PrismaClient();
 
@@ -37,8 +38,11 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     userAId = userA.id;
     userBId = userB.id;
 
-    assert.equal(await bcrypt.compare(password, userA.passwordHash), true, "valid credentials should verify");
-    assert.equal(await bcrypt.compare("wrong-password", userA.passwordHash), false, "invalid credentials should fail");
+    const authorized = await authorizeCredentials({ email: userA.email, password });
+    assert.equal(authorized?.id, userA.id, "valid credentials should authorize the correct user");
+    assert.equal(authorized?.orgId, orgA.id, "authorized session payload should carry the correct organisation");
+    assert.equal(await authorizeCredentials({ email: userA.email, password: "wrong-password" }), null, "invalid password should not authorize");
+    assert.equal(await authorizeCredentials({ email: "missing-" + suffix + "@example.invalid", password }), null, "unknown user should not authorize");
 
     const site = await prisma.site.create({
       data: {
@@ -113,7 +117,7 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     assert.equal(counts?.findings.length, 1);
     assert.ok(counts?.questionnaire);
     assert.equal(counts?.reports.length, 1);
-    console.log("PASS: bcrypt authentication check, site + recon, local photo upload + metadata, record, finding/photo relation, questionnaire, report snapshot and cross-organisation isolation.");
+    console.log("PASS: application credential authorization, site + recon, local photo upload + metadata, record, finding/photo relation, questionnaire, report snapshot and cross-organisation isolation.");
   } finally {
     if (siteAId) await prisma.site.deleteMany({ where: { id: siteAId } });
     if (userAId || userBId) await prisma.user.deleteMany({ where: { id: { in: [userAId, userBId].filter(Boolean) as string[] } } });
