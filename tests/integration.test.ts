@@ -126,7 +126,7 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
         password,
       }),
     });
-    const sessionCookieB = (loginBResponse.headers.get("set-cookie") || "").match(/(?:__Secure-)?authjs\\.session-token=[^;,]+/)?.[0];
+    const sessionCookieB = (loginBResponse.headers.get("set-cookie") || "").match(/(?:__Secure-)?authjs\.session-token=[^;,]+/)?.[0];
     assert.ok(sessionCookieB, "second organisation user should receive an independent session cookie");
     const foreignSiteResponse = await fetch(baseUrl + "/sites/" + site.id, { headers: { cookie: sessionCookieB } });
     assert.equal(foreignSiteResponse.status, 404, "a different organisation must not open another organisation's site");
