@@ -164,7 +164,7 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
 
     const ownFileResponse = await fetch(baseUrl + uploadUrl, { headers: { cookie: sessionCookie } });
     assert.equal(ownFileResponse.status, 200, "an authenticated organisation member should retrieve its stored file");
-    assert.deepEqual(Buffer.from(await ownFileResponse.arrayBuffer()), Buffer.from([137, 80, 78, 71]));
+    assert.deepEqual(Buffer.from(await ownFileResponse.arrayBuffer()), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
     const foreignFileResponse = await fetch(baseUrl + uploadUrl, { headers: { cookie: sessionCookieB } });
     assert.equal(foreignFileResponse.status, 404, "another organisation must not retrieve a private file");
     const anonymousFileResponse = await fetch(baseUrl + uploadUrl);
