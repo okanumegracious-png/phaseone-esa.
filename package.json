@@ -8,7 +8,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:status": "prisma migrate status",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "test:integration": "tsx --test tests/integration.test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
