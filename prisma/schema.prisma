@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum Role { OWNER MEMBER }
+enum SiteStatus { INTAKE RECON RECORDS DRAFT EP_REVIEW SIGNED DELIVERED }
+enum Severity { LOW MEDIUM HIGH }
+enum ReportStatus { DRAFT EP_REVIEW SIGNED DELIVERED }
+model Org {
+  id String @id @default(cuid())
+  name String
+  logoUrl String?
+  epSignatory String?
+  templateVersion String @default("E1527-21")
+  createdAt DateTime @default(now())
+  users User[]
+  sites Site[]
+}
+model User {
+  id String @id @default(cuid())
+  orgId String
+  org Org @relation(fields: [orgId], references: [id])
+  email String @unique
+  passwordHash String
+  name String
+  role Role @default(MEMBER)
+  createdAt DateTime @default(now())
+  sites Site[]
+  reports Report[]
+}
+model Site {
+  id String @id @default(cuid())
+  orgId String
+  org Org @relation(fields: [orgId], references: [id])
+  address String
+  parcelId String?
+  propertyType String
+  transactionType String
+  lender String?
+  client String
+  status SiteStatus @default(INTAKE)
+  createdById String
+  createdBy User @relation(fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+  recon Recon?
+  photos Photo[]
+  records Record[]
+  findings Finding[]
+  questionnaire Questionnaire?
+  reports Report[]
+}
+model Recon {
+  id String @id @default(cuid())
+  siteId String @unique
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  startedAt DateTime @default(now())
+  completedAt DateTime?
+  notes String?
+}
+model Photo {
+  id String @id @default(cuid())
+  siteId String
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  station String
+  url String
+  lat Float?
+  lng Float?
+  description String?
+  exhibitNo Int?
+  order Int @default(0)
+  takenAt DateTime @default(now())
+}
+model Record {
+  id String @id @default(cuid())
+  siteId String
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  type String
+  source String?
+  year Int?
+  url String?
+  exhibitNo Int?
+  notes String?
+  uploadedAt DateTime @default(now())
+}
+model Finding {
+  id String @id @default(cuid())
+  siteId String
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  type String
+  description String
+  severity Severity @default(LOW)
+  photoId String?
+  createdAt DateTime @default(now())
+}
+model Questionnaire {
+  id String @id @default(cuid())
+  siteId String @unique
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  sentTo String?
+  sentAt DateTime?
+  completedAt DateTime?
+  answers Json?
+}
+model Report {
+  id String @id @default(cuid())
+  siteId String
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  version Int @default(1)
+  astmVersion String @default("E1527-21")
+  status ReportStatus @default(DRAFT)
+  draftJson Json?
+  signedAt DateTime?
+  createdById String
+  createdBy User @relation(fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+}
