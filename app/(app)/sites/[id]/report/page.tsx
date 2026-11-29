@@ -4,12 +4,14 @@ import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { buildExhibitIndex } from "@/lib/exhibits";
 import { PrintButton } from "@/components/PrintButton";
+import { generateReport } from "../actions";
 export default async function ReportPage({params}:{params:Promise<{id:string}>}) {
  const {id}=await params; const {orgId}=await requireSession();
  const site=await prisma.site.findFirst({where:{id,orgId},include:{org:true,photos:{orderBy:[{order:"asc"},{takenAt:"asc"}]},records:{orderBy:{uploadedAt:"asc"}},findings:{orderBy:{createdAt:"asc"}},questionnaire:true,recon:true}});
  if(!site) notFound(); const index=buildExhibitIndex(site.photos,site.records);
  const today=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
- return <div className="max-w-3xl mx-auto"><div className="flex items-center justify-between mb-6 no-print"><h1 className="text-2xl font-semibold">Report draft</h1><PrintButton/></div>
+ const latestReport=await prisma.report.findFirst({where:{siteId:id},orderBy:{version:"desc"},select:{version:true,status:true,createdAt:true}});
+ return <div className="max-w-3xl mx-auto"><div className="flex items-center justify-between gap-3 mb-6 no-print"><div><h1 className="text-2xl font-semibold">Report draft</h1><p className="text-xs text-neutral-500">{latestReport ? `Saved version ${latestReport.version} · ${latestReport.status} · ${latestReport.createdAt.toLocaleString()}` : "This report has not yet been saved."}</p></div><div className="flex items-center gap-2"><form action={generateReport.bind(null,id)}><button className="text-sm border rounded px-3 py-2">Save report snapshot</button></form><PrintButton/></div></div>
  <article className="bg-white border rounded-lg p-10 print-page"><header className="border-b pb-6 mb-6"><p className="text-xs uppercase tracking-widest text-neutral-500 mb-2">Phase I Environmental Site Assessment</p><h2 className="text-2xl font-semibold mb-1">{site.address}</h2><p className="text-sm text-neutral-600">{site.propertyType} · {site.transactionType}{site.parcelId?" · Parcel "+site.parcelId:""}</p>
  <dl className="mt-6 grid grid-cols-2 gap-y-2 text-sm"><dt className="text-neutral-500">Client</dt><dd>{site.client}</dd><dt className="text-neutral-500">Lender</dt><dd>{site.lender??"—"}</dd><dt className="text-neutral-500">Standard</dt><dd>ASTM {site.org.templateVersion}</dd><dt className="text-neutral-500">Prepared by</dt><dd>{site.org.name}</dd><dt className="text-neutral-500">Date</dt><dd>{today}</dd><dt className="text-neutral-500">Signed by</dt><dd>{site.org.epSignatory??"Environmental Professional"}</dd></dl></header>
  <section className="mb-8"><h3 className="font-semibold mb-2">Recognized Environmental Conditions</h3>{site.findings.length===0?<p className="text-sm text-neutral-500">No findings recorded. Environmental Professional to complete this section.</p>:<ul className="text-sm space-y-2">{site.findings.map(f=><li key={f.id}><span className="font-medium">{f.type}</span> — {f.description} <span className="text-xs text-neutral-500">({f.severity})</span></li>)}</ul>}</section>
