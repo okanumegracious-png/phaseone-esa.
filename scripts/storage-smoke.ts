@@ -11,6 +11,12 @@ async function main() {
   let url: string | null = null;
 
   try {
+    const spoofed = new File([Buffer.from("not an image")], "spoof.png", { type: "image/png" });
+    await assert.rejects(() => saveUpload(spoofed as unknown as globalThis.File, orgId, siteId, "photos"), /content does not match/);
+    const oversized = new File([Buffer.alloc(12 * 1024 * 1024 + 1)], "large.png", { type: "image/png" });
+    await assert.rejects(() => saveUpload(oversized as unknown as globalThis.File, orgId, siteId, "photos"), /exceeds 12MB/);
+    assert.equal(storageKeyFromUrl("/api/files/../../secret"), null);
+    console.log("STORAGE_SMOKE: spoofed content, oversized upload and unsafe key checks passed");
     console.log("STORAGE_SMOKE: starting upload");
     url = await saveUpload(file as unknown as globalThis.File, orgId, siteId, "photos");
     console.log("STORAGE_SMOKE: upload completed");
