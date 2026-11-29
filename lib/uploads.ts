@@ -80,7 +80,7 @@ async function requestObject(method: "PUT" | "GET" | "DELETE", key: string, body
       "x-amz-date": amzDate,
       authorization,
     },
-    ...(body ? { body } : {}),
+    ...(body ? { body: new Uint8Array(body) } : {}),
     cache: "no-store",
     signal: AbortSignal.timeout(20000),
   });
