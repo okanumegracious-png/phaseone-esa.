@@ -7,7 +7,7 @@ import path from "node:path";
 import { File } from "node:buffer";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
-import { saveLocalUpload } from "../lib/uploads";
+import { saveUpload, deleteStoredUpload } from "../lib/uploads";
 import { authorizeCredentials } from "../lib/credentials";
 
 const prisma = new PrismaClient();
@@ -152,8 +152,15 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     const orgBSitesHtml = await orgBSitesResponse.text();
     assert.equal(orgBSitesHtml.includes(site.address), false, "site listings must not reveal another organisation's site");
 
-    uploadUrl = await saveLocalUpload(upload);
-    assert.match(uploadUrl, /^\/uploads\//);
+    uploadUrl = await saveUpload(upload, orgA.id, site.id, "photos");
+    assert.match(uploadUrl, /^\/api\/files\//);
+    const ownFileResponse = await fetch(baseUrl + uploadUrl, { headers: { cookie: sessionCookie } });
+    assert.equal(ownFileResponse.status, 200, "an authenticated organisation member should retrieve its stored file");
+    assert.deepEqual(Buffer.from(await ownFileResponse.arrayBuffer()), Buffer.from([137, 80, 78, 71]));
+    const foreignFileResponse = await fetch(baseUrl + uploadUrl, { headers: { cookie: sessionCookieB } });
+    assert.equal(foreignFileResponse.status, 404, "another organisation must not retrieve a private file");
+    const anonymousFileResponse = await fetch(baseUrl + uploadUrl);
+    assert.equal(anonymousFileResponse.status, 404, "anonymous visitors must not retrieve private files");
 
     const photo = await prisma.photo.create({
       data: { siteId: site.id, station: "North boundary", url: uploadUrl, lat: 4.8156, lng: 7.0498, description: "Integration test photo", order: 1 },
@@ -210,13 +217,13 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     assert.equal(counts?.findings.length, 1);
     assert.ok(counts?.questionnaire);
     assert.equal(counts?.reports.length, 1);
-    console.log("PASS: Auth.js HTTP sign-in for two organisations, CSRF, session cookies, protected route, cross-organisation route isolation, credential authorization, site + recon, local photo upload + metadata, record, finding/photo relation, questionnaire and report snapshot.");
+    console.log("PASS: Auth.js HTTP sign-in for two organisations, CSRF, session cookies, protected route, cross-organisation route isolation, credential authorization, site + recon, private object storage round-trip + organisation-scoped file retrieval + photo metadata, record, finding/photo relation, questionnaire and report snapshot.");
   } finally {
     if (nextServer && nextServer.exitCode === null) nextServer.kill("SIGTERM");
     if (siteAId) await prisma.site.deleteMany({ where: { id: siteAId } });
     if (userAId || userBId) await prisma.user.deleteMany({ where: { id: { in: [userAId, userBId].filter(Boolean) as string[] } } });
     if (orgAId || orgBId) await prisma.org.deleteMany({ where: { id: { in: [orgAId, orgBId].filter(Boolean) as string[] } } });
-    if (uploadUrl) await rm(path.join(process.cwd(), "public", uploadUrl.replace(/^\//, "")), { force: true });
+    if (uploadUrl) await deleteStoredUpload(uploadUrl).catch(() => undefined);
     await prisma.$disconnect();
   }
 });
