@@ -11,7 +11,7 @@ let url: string | null = null;
 
 try {
   console.log("STORAGE_SMOKE: starting upload");
-  url = await saveUpload(file, orgId, siteId, "photos");
+  url = await saveUpload(file as unknown as globalThis.File, orgId, siteId, "photos");
   console.log("STORAGE_SMOKE: upload completed");
   const key = storageKeyFromUrl(url);
   assert.ok(key, "uploaded file should have a private storage key");
