@@ -5,10 +5,10 @@ datasource db {
   provider = "postgresql"
   url = env("DATABASE_URL")
 }
-enum Role { OWNER MEMBER }
-enum SiteStatus { INTAKE RECON RECORDS DRAFT EP_REVIEW SIGNED DELIVERED }
-enum Severity { LOW MEDIUM HIGH }
-enum ReportStatus { DRAFT EP_REVIEW SIGNED DELIVERED }
+enum Role {\n  OWNER\n  MEMBER\n}
+enum SiteStatus {\n  INTAKE\n  RECON\n  RECORDS\n  DRAFT\n  EP_REVIEW\n  SIGNED\n  DELIVERED\n}
+enum Severity {\n  LOW\n  MEDIUM\n  HIGH\n}
+enum ReportStatus {\n  DRAFT\n  EP_REVIEW\n  SIGNED\n  DELIVERED\n}
 model Org {
   id String @id @default(cuid())
   name String
