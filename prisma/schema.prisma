@@ -92,6 +92,7 @@ model Photo {
   exhibitNo Int?
   order Int @default(0)
   takenAt DateTime @default(now())
+  findings Finding[]
 }
 model Record {
   id String @id @default(cuid())
@@ -113,6 +114,7 @@ model Finding {
   description String
   severity Severity @default(LOW)
   photoId String?
+  photo Photo? @relation(fields: [photoId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
 }
 model Questionnaire {
