@@ -10,7 +10,8 @@
     "db:status": "prisma migrate status",
     "db:seed": "tsx prisma/seed.ts",
     "test:integration": "tsx --test tests/integration.test.ts",
-    "admin:reset-password": "tsx scripts/reset-owner-password.ts"
+    "admin:reset-password": "tsx scripts/reset-owner-password.ts",
+    "admin:create-initial-owner": "tsx scripts/create-initial-owner.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
