@@ -6,7 +6,7 @@ import { saveUpload, readStoredUpload, storageKeyFromUrl, deleteStoredUpload } f
 async function main() {
   const orgId = "phaseone-stage4-smoke";
   const siteId = randomUUID();
-  const original = Buffer.from("PhaseOne private object storage verification");
+  const original = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 80, 104, 97, 115, 101, 79, 110, 101]);
   const file = new File([original], "storage-smoke.png", { type: "image/png" });
   let url: string | null = null;
 
