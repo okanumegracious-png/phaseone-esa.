@@ -154,13 +154,6 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
 
     uploadUrl = await saveUpload(upload, orgA.id, site.id, "photos");
     assert.match(uploadUrl, /^\/api\/files\//);
-    const ownFileResponse = await fetch(baseUrl + uploadUrl, { headers: { cookie: sessionCookie } });
-    assert.equal(ownFileResponse.status, 200, "an authenticated organisation member should retrieve its stored file");
-    assert.deepEqual(Buffer.from(await ownFileResponse.arrayBuffer()), Buffer.from([137, 80, 78, 71]));
-    const foreignFileResponse = await fetch(baseUrl + uploadUrl, { headers: { cookie: sessionCookieB } });
-    assert.equal(foreignFileResponse.status, 404, "another organisation must not retrieve a private file");
-    const anonymousFileResponse = await fetch(baseUrl + uploadUrl);
-    assert.equal(anonymousFileResponse.status, 404, "anonymous visitors must not retrieve private files");
 
     const photo = await prisma.photo.create({
       data: { siteId: site.id, station: "North boundary", url: uploadUrl, lat: 4.8156, lng: 7.0498, description: "Integration test photo", order: 1 },
@@ -168,6 +161,14 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     const record = await prisma.record.create({
       data: { siteId: site.id, type: "Historical aerial photograph", source: "Integration test source", year: 2020, url: uploadUrl, notes: "Test record" },
     });
+
+    const ownFileResponse = await fetch(baseUrl + uploadUrl, { headers: { cookie: sessionCookie } });
+    assert.equal(ownFileResponse.status, 200, "an authenticated organisation member should retrieve its stored file");
+    assert.deepEqual(Buffer.from(await ownFileResponse.arrayBuffer()), Buffer.from([137, 80, 78, 71]));
+    const foreignFileResponse = await fetch(baseUrl + uploadUrl, { headers: { cookie: sessionCookieB } });
+    assert.equal(foreignFileResponse.status, 404, "another organisation must not retrieve a private file");
+    const anonymousFileResponse = await fetch(baseUrl + uploadUrl);
+    assert.equal(anonymousFileResponse.status, 404, "anonymous visitors must not retrieve private files");
     const finding = await prisma.finding.create({
       data: { siteId: site.id, type: "REC", description: "Integration test observation", severity: "LOW", photoId: photo.id },
       include: { photo: true },
