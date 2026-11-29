@@ -82,6 +82,7 @@ async function requestObject(method: "PUT" | "GET" | "DELETE", key: string, body
     },
     ...(body ? { body } : {}),
     cache: "no-store",
+    signal: AbortSignal.timeout(20000),
   });
   if (!response.ok && !(method === "DELETE" && response.status === 404)) {
     throw new Error("Private file storage request failed (" + response.status + ")");
