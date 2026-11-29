@@ -17,6 +17,10 @@ function getConfig(): StorageConfig {
   if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) {
     throw new Error("Private file storage is not configured");
   }
+  const parsedEndpoint = new URL(endpoint);
+  if (parsedEndpoint.protocol !== "https:" || parsedEndpoint.username || parsedEndpoint.password) {
+    throw new Error("Private file storage endpoint is invalid");
+  }
   return { endpoint, bucket, region, accessKeyId, secretAccessKey };
 }
 
@@ -38,7 +42,6 @@ function encodePath(value: string) {
 
 function objectUrl(config: StorageConfig, key: string) {
   const endpoint = new URL(config.endpoint);
-  // Railway's S3 endpoint advertises virtual-host addressing.
   endpoint.hostname = config.bucket + "." + endpoint.hostname;
   endpoint.pathname = "/" + encodePath(key);
   endpoint.search = "";
@@ -98,26 +101,60 @@ const EXTENSIONS: Record<string, string> = {
   "application/pdf": ".pdf",
 };
 
+const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
+
+function detectFileType(bytes: Buffer): string | null {
+  if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return "image/png";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  if (bytes.length >= 12 && bytes.toString("ascii", 4, 8) === "ftyp" &&
+    ["heic", "heix", "hevc", "hevx", "mif1", "msf1"].includes(bytes.toString("ascii", 8, 12))) return "image/heic";
+  if (bytes.length >= 5 && bytes.toString("ascii", 0, 5) === "%PDF-") return "application/pdf";
+  return null;
+}
+
+function isSafeStorageKey(key: string) {
+  const parts = key.split("/");
+  if (parts.length !== 4 || parts.some((part) => !part || part === "." || part === ".." || part.includes("\\") || part.includes("\0"))) return false;
+  if (!parts[0] || !parts[1] || !["photos", "records"].includes(parts[2])) return false;
+  return /^[0-9a-f-]{36}\.(jpg|png|webp|heic|pdf)$/.test(parts[3]);
+}
+
 export async function saveUpload(file: File, orgId: string, siteId: string, kind: "photos" | "records") {
   const extension = EXTENSIONS[file.type];
   if (!extension) throw new Error("Unsupported file type");
   if (!file.size) throw new Error("The selected file is empty");
-  if (file.size > 12 * 1024 * 1024) throw new Error("File exceeds 12MB");
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error("File exceeds 12MB");
+  if (!orgId || !siteId || orgId.includes("/") || siteId.includes("/") || orgId.includes("\\") || siteId.includes("\\")) {
+    throw new Error("Invalid upload destination");
+  }
+
+  const body = Buffer.from(await file.arrayBuffer());
+  const detectedType = detectFileType(body);
+  if (detectedType !== file.type) throw new Error("File content does not match its declared type");
+
   const key = [orgId, siteId, kind, randomUUID() + extension].join("/");
-  await requestObject("PUT", key, Buffer.from(await file.arrayBuffer()), file.type);
+  await requestObject("PUT", key, body, detectedType);
   return buildPrivateFileUrl(key);
 }
 
 export function buildPrivateFileUrl(key: string) {
+  if (!isSafeStorageKey(key)) throw new Error("Invalid private file key");
   return "/api/files/" + encodePath(key);
 }
 
 export function storageKeyFromUrl(value: string | null | undefined) {
   if (!value?.startsWith("/api/files/")) return null;
-  return value.slice("/api/files/".length).split("/").map((part) => decodeURIComponent(part)).join("/");
+  try {
+    const key = value.slice("/api/files/".length).split("/").map((part) => decodeURIComponent(part)).join("/");
+    return isSafeStorageKey(key) ? key : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function readStoredUpload(key: string) {
+  if (!isSafeStorageKey(key)) throw new Error("Invalid private file key");
   const response = await requestObject("GET", key);
   const body = Buffer.from(await response.arrayBuffer());
   return { body, contentType: response.headers.get("content-type") || "application/octet-stream" };
