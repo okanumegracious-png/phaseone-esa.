@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { spawn, type ChildProcess } from "node:child_process";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { File } from "node:buffer";
@@ -22,6 +23,7 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
   let userAId: string | null = null;
   let userBId: string | null = null;
   let siteAId: string | null = null;
+  let nextServer: ChildProcess | null = null;
 
   try {
     const [orgA, orgB] = await Promise.all([
@@ -43,6 +45,69 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     assert.equal(authorized?.orgId, orgA.id, "authorized session payload should carry the correct organisation");
     assert.equal(await authorizeCredentials({ email: userA.email, password: "wrong-password" }), null, "invalid password should not authorize");
     assert.equal(await authorizeCredentials({ email: "missing-" + suffix + "@example.invalid", password }), null, "unknown user should not authorize");
+
+    const baseUrl = "http://127.0.0.1:3010";
+    nextServer = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3010"], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        AUTH_SECRET: randomUUID() + randomUUID(),
+        AUTH_TRUST_HOST: "true",
+        AUTH_URL: baseUrl,
+        NEXTAUTH_URL: baseUrl,
+      },
+      stdio: "ignore",
+    });
+
+    let ready = false;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (nextServer.exitCode !== null) throw new Error("Next.js test server exited before becoming ready");
+      try {
+        const health = await fetch(baseUrl + "/api/auth/providers");
+        if (health.ok) { ready = true; break; }
+      } catch {}
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    assert.equal(ready, true, "Next.js application should start for HTTP authentication tests");
+
+    const unauthenticated = await fetch(baseUrl + "/sites", { redirect: "manual" });
+    assert.ok([302, 307].includes(unauthenticated.status), "protected sites route should redirect unauthenticated visitors");
+    assert.match(unauthenticated.headers.get("location") || "", /\/login/);
+
+    const csrfResponse = await fetch(baseUrl + "/api/auth/csrf");
+    assert.equal(csrfResponse.ok, true);
+    const csrf = await csrfResponse.json() as { csrfToken: string };
+    const csrfCookie = (csrfResponse.headers.get("set-cookie") || "").split(";")[0];
+    assert.ok(csrfCookie.includes("csrf-token"), "Auth.js should issue a CSRF cookie");
+
+    const callbackResponse = await fetch(baseUrl + "/api/auth/callback/credentials", {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        cookie: csrfCookie,
+        "x-auth-return-redirect": "1",
+      },
+      body: new URLSearchParams({
+        csrfToken: csrf.csrfToken,
+        callbackUrl: baseUrl + "/sites",
+        email: userA.email,
+        password,
+      }),
+    });
+    const authCookies = callbackResponse.headers.get("set-cookie") || "";
+    const sessionCookie = authCookies.match(/(?:__Secure-)?authjs\.session-token=[^;,]+/)?.[0];
+    assert.ok(sessionCookie, "successful credentials callback should issue a session cookie");
+
+    const sessionResponse = await fetch(baseUrl + "/api/auth/session", { headers: { cookie: sessionCookie } });
+    assert.equal(sessionResponse.ok, true);
+    const session = await sessionResponse.json() as { user?: { id?: string; orgId?: string } };
+    assert.equal(session.user?.id, userA.id, "session should identify the authenticated user");
+    assert.equal(session.user?.orgId, orgA.id, "session should carry the user's organisation");
+
+    const authenticated = await fetch(baseUrl + "/sites", { headers: { cookie: sessionCookie } });
+    assert.equal(authenticated.status, 200, "authenticated user should access the protected sites workspace");
+
 
     const site = await prisma.site.create({
       data: {
@@ -117,8 +182,9 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     assert.equal(counts?.findings.length, 1);
     assert.ok(counts?.questionnaire);
     assert.equal(counts?.reports.length, 1);
-    console.log("PASS: application credential authorization, site + recon, local photo upload + metadata, record, finding/photo relation, questionnaire, report snapshot and cross-organisation isolation.");
+    console.log("PASS: Auth.js HTTP credentials sign-in, CSRF, session cookie, protected route, credential authorization, site + recon, local photo upload + metadata, record, finding/photo relation, questionnaire, report snapshot and cross-organisation isolation.");
   } finally {
+    if (nextServer && nextServer.exitCode === null) nextServer.kill("SIGTERM");
     if (siteAId) await prisma.site.deleteMany({ where: { id: siteAId } });
     if (userAId || userBId) await prisma.user.deleteMany({ where: { id: { in: [userAId, userBId].filter(Boolean) as string[] } } });
     if (orgAId || orgBId) await prisma.org.deleteMany({ where: { id: { in: [orgAId, orgBId].filter(Boolean) as string[] } } });
