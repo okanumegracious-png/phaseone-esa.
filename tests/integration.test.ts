@@ -108,6 +108,24 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     const authenticated = await fetch(baseUrl + "/sites", { headers: { cookie: sessionCookie } });
     assert.equal(authenticated.status, 200, "authenticated user should access the protected sites workspace");
 
+
+
+
+    const site = await prisma.site.create({
+      data: {
+        orgId: orgA.id,
+        createdById: userA.id,
+        address: "TEST PhaseOne Integration Site " + suffix,
+        propertyType: "Industrial",
+        transactionType: "Purchase",
+        client: "Integration Test Client",
+        recon: { create: { notes: "Integration reconnaissance" } },
+      },
+      include: { recon: true },
+    });
+    siteAId = site.id;
+    assert.ok(site.recon, "site intake should create reconnaissance record");
+
     const csrfBResponse = await fetch(baseUrl + "/api/auth/csrf");
     const csrfB = await csrfBResponse.json() as { csrfToken: string };
     const csrfBCookie = (csrfBResponse.headers.get("set-cookie") || "").split(";")[0];
@@ -133,23 +151,6 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     const orgBSitesResponse = await fetch(baseUrl + "/sites", { headers: { cookie: sessionCookieB } });
     const orgBSitesHtml = await orgBSitesResponse.text();
     assert.equal(orgBSitesHtml.includes(site.address), false, "site listings must not reveal another organisation's site");
-
-
-
-    const site = await prisma.site.create({
-      data: {
-        orgId: orgA.id,
-        createdById: userA.id,
-        address: "TEST PhaseOne Integration Site " + suffix,
-        propertyType: "Industrial",
-        transactionType: "Purchase",
-        client: "Integration Test Client",
-        recon: { create: { notes: "Integration reconnaissance" } },
-      },
-      include: { recon: true },
-    });
-    siteAId = site.id;
-    assert.ok(site.recon, "site intake should create reconnaissance record");
 
     uploadUrl = await saveLocalUpload(upload);
     assert.match(uploadUrl, /^\/uploads\//);
