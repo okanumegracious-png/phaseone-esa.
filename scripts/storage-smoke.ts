@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { File } from "node:buffer";
+import { saveUpload, readStoredUpload, storageKeyFromUrl, deleteStoredUpload } from "../lib/uploads";
+
+const orgId = "phaseone-stage4-smoke";
+const siteId = randomUUID();
+const original = Buffer.from("PhaseOne private object storage verification");
+const file = new File([original], "storage-smoke.png", { type: "image/png" });
+let url: string | null = null;
+
+try {
+  url = await saveUpload(file, orgId, siteId, "photos");
+  const key = storageKeyFromUrl(url);
+  assert.ok(key, "uploaded file should have a private storage key");
+  const downloaded = await readStoredUpload(key);
+  assert.equal(downloaded.contentType, "image/png");
+  assert.deepEqual(downloaded.body, original);
+  await deleteStoredUpload(url);
+  url = null;
+  console.log("PASS: private bucket upload, download, content-type preservation, byte-for-byte integrity and object deletion.");
+} finally {
+  if (url) await deleteStoredUpload(url).catch(() => undefined);
+}
