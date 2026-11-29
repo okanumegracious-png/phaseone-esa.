@@ -128,5 +128,4 @@ export async function generateReport(siteId: string) {
   });
   revalidatePath("/sites/" + siteId);
   revalidatePath("/sites/" + siteId + "/report");
-  return report.id;
 }
