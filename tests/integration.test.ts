@@ -16,7 +16,7 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
   const suffix = randomUUID();
   const password = "Integration-Only-" + randomUUID();
   const passwordHash = await bcrypt.hash(password, 10);
-  const upload = new File([new Uint8Array([137, 80, 78, 71])], "phaseone-test.png", { type: "image/png" });
+  const upload = new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], "phaseone-test.png", { type: "image/png" });
   let uploadUrl: string | null = null;
   let orgAId: string | null = null;
   let orgBId: string | null = null;
