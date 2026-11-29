@@ -108,6 +108,33 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     const authenticated = await fetch(baseUrl + "/sites", { headers: { cookie: sessionCookie } });
     assert.equal(authenticated.status, 200, "authenticated user should access the protected sites workspace");
 
+    const csrfBResponse = await fetch(baseUrl + "/api/auth/csrf");
+    const csrfB = await csrfBResponse.json() as { csrfToken: string };
+    const csrfBCookie = (csrfBResponse.headers.get("set-cookie") || "").split(";")[0];
+    const loginBResponse = await fetch(baseUrl + "/api/auth/callback/credentials", {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded",
+        cookie: csrfBCookie,
+        "x-auth-return-redirect": "1",
+      },
+      body: new URLSearchParams({
+        csrfToken: csrfB.csrfToken,
+        callbackUrl: baseUrl + "/sites",
+        email: userB.email,
+        password,
+      }),
+    });
+    const sessionCookieB = (loginBResponse.headers.get("set-cookie") || "").match(/(?:__Secure-)?authjs\\.session-token=[^;,]+/)?.[0];
+    assert.ok(sessionCookieB, "second organisation user should receive an independent session cookie");
+    const foreignSiteResponse = await fetch(baseUrl + "/sites/" + site.id, { headers: { cookie: sessionCookieB } });
+    assert.equal(foreignSiteResponse.status, 404, "a different organisation must not open another organisation's site");
+    const orgBSitesResponse = await fetch(baseUrl + "/sites", { headers: { cookie: sessionCookieB } });
+    const orgBSitesHtml = await orgBSitesResponse.text();
+    assert.equal(orgBSitesHtml.includes(site.address), false, "site listings must not reveal another organisation's site");
+
+
 
     const site = await prisma.site.create({
       data: {
@@ -182,7 +209,7 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     assert.equal(counts?.findings.length, 1);
     assert.ok(counts?.questionnaire);
     assert.equal(counts?.reports.length, 1);
-    console.log("PASS: Auth.js HTTP credentials sign-in, CSRF, session cookie, protected route, credential authorization, site + recon, local photo upload + metadata, record, finding/photo relation, questionnaire, report snapshot and cross-organisation isolation.");
+    console.log("PASS: Auth.js HTTP sign-in for two organisations, CSRF, session cookies, protected route, cross-organisation route isolation, credential authorization, site + recon, local photo upload + metadata, record, finding/photo relation, questionnaire and report snapshot.");
   } finally {
     if (nextServer && nextServer.exitCode === null) nextServer.kill("SIGTERM");
     if (siteAId) await prisma.site.deleteMany({ where: { id: siteAId } });
