@@ -1,33 +1,51 @@
-# PhaseOne
+# PhaseOne — Environmental & Social Assessment Workspace
 
-Phase I Environmental Site Assessment (ESA) report assembly scaffold.
+PhaseOne is a multi-vertical, organisation-scoped environmental assessment application. It now includes a Nigeria-focused EIA / ESIA project workspace alongside the original US Phase I ESA workflow.
 
-## Stack
-- Next.js 15.1 / React 19 / TypeScript
-- Tailwind CSS
-- Prisma 6 / PostgreSQL
-- Auth.js credentials authentication
+## Product architecture
+- Shared Next.js application, Auth.js credentials authentication, PostgreSQL database and private object storage.
+- Organisation-scoped access to project records and reports.
+- Nigeria ESIA workspace at `/esias`.
+- Original Phase I ESA workflow retained at `/sites`.
+- Versioned report snapshots and browser print-to-PDF assembly.
+
+## Nigeria ESIA vertical
+Project files include:
+- Project proponent, sector, location, assessment type, lender / DFI and financing framework.
+- Workflow from project registration and screening through scoping, Terms of Reference, baseline studies, impact assessment, draft report, disclosure, final report, approval and monitoring.
+- Environmental and social baseline data structure.
+- Stakeholder mapping, consultation records, information disclosure and grievance mechanism.
+- Impact register and Environmental & Social Management Plan (ESMP).
+- Nigeria regulatory obligations register, including FMEnv EIA process and relevant NESREA / State / sector permits.
+- IFC Performance Standards 1–8 applicability and action tracker.
+- Saved, versioned report snapshots and print-ready report assembly.
+
+## Regulatory framework notes
+The platform deliberately distinguishes the roles of the relevant institutions:
+- The Federal Ministry of Environment's Environmental Assessment Department administers the federal EIA process under the Environmental Impact Assessment Act No. 86 of 1992 (Cap. E12) and applicable EIA procedures.
+- The Environmental Impact Assessment Procedures and Charges Regulations, S.I. No. 109 of 2021, should be checked alongside current official guidance and project-specific directions.
+- NESREA develops and enforces National Environmental Regulations and administers relevant environmental permits. Its requirements are tracked as complementary, activity-specific obligations; NESREA permits are not represented as substitutes for FMEnv EIA approval.
+- State environmental, planning and sector-regulator obligations must be identified based on project location and activity.
+- IFC Performance Standards (2012) are included as a lender framework reference. The applicable DFI's current environmental and social framework, financing documents and project-specific requirements take precedence where they differ. Applicability of each standard must be assessed rather than assumed.
+
+Official references:
+- Federal Ministry of Environment — Environmental Assessment Department: https://ead.gov.ng/environmental-impact-assessment-division/
+- Environmental Impact Assessment Act: https://nesrea.gov.ng/wp-content/uploads/2025/09/EIA-ACT.pdf
+- NESREA Laws & Regulations: https://nesrea.gov.ng/laws-regulations/
+- NESREA Permits: https://nesrea.gov.ng/permits/
+- IFC Performance Standards: https://www.ifc.org/en/insights-reports/2012/ifc-performance-standards
 
 ## Local setup
 1. Install Node.js 20+ and PostgreSQL.
 2. Copy `.env.example` to `.env` and set `DATABASE_URL` and a strong `AUTH_SECRET`.
-3. Install dependencies: `npm install`.
-4. Generate Prisma client and sync schema: `npx prisma generate && npm run db:push`.
-5. Seed demo data: `npm run db:seed`.
+3. Install dependencies: `npm ci`.
+4. Generate Prisma Client: `npx prisma generate`.
+5. Apply migrations: `npm run db:migrate`.
 6. Start: `npm run dev`.
 
-Demo login: `demo@phaseone.local` / `demo1234`.
-
-## Included workflow
-- Organisation-scoped site intake and site workspace.
-- Reconnaissance photo capture with station labels and optional GPS coordinates.
-- Historical / regulatory record capture with attachments.
-- Automatic photo numbering and appendix exhibit index.
-- Report draft page with browser print-to-PDF.
-
 ## Important limitations
-- Local uploads are written to `public/uploads`; this is for development only. Use private object storage (S3/R2) and signed access for production.
-- PDF output uses browser print. Server-side PDF generation is not included.
-- There is no AI assessment, regulatory research automation, or environmental determination engine.
-- This is a report-assembly foundation, not a complete Phase I ESA assessment system. A qualified Environmental Professional must review and sign all reports.
-- Demo credentials are public in source; change/remove them before any deployment.
+- PhaseOne is an assessment workflow and report-assembly tool, not a regulator portal or automatic compliance certification system.
+- It does not determine statutory screening category, approve a Terms of Reference, grant permits, establish lender compliance or replace required specialist field studies.
+- Current legislation, regulations, permit applicability, sectoral guidance and lender frameworks must be verified for each project at the time of use.
+- All technical findings, impact significance, mitigation commitments and report conclusions require qualified professional review and approval.
+- Report export currently uses browser print-to-PDF; server-side PDF generation is not included.
