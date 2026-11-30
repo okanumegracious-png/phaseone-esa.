@@ -13,17 +13,20 @@ export const ESIA_STAGES = [
 ] as const;
 
 export const ESIA_SECTIONS = [
+  { key: "reportNarrative", title: "ESIA report narrative", hint: "Executive and non-technical summaries, project justification, alternatives, assessment methodology, cumulative / transboundary effects, conclusions and recommendations.", shape: "object" },
   { key: "baselineData", title: "Environmental & social baseline", hint: "Physical, biological and socio-economic conditions; methods, sampling locations, seasonal coverage and data gaps.", shape: "object" },
   { key: "stakeholderEngagement", title: "Stakeholder engagement", hint: "Affected communities, stakeholder mapping, consultation records, disclosure and grievance mechanism.", shape: "object" },
   { key: "impactRegister", title: "Impact assessment register", hint: "Project activity, receptor, impact pathway, phase, significance, mitigation and residual impact.", shape: "array" },
   { key: "esmp", title: "Environmental & social management plan", hint: "Mitigation, measurable indicators, targets, monitoring, frequency, responsibility, budget and schedule.", shape: "array" },
   { key: "regulatoryRegister", title: "Nigeria regulatory obligations", hint: "Record the applicable authority, legal instrument, obligation, evidence, owner and status. Confirm applicability for each project.", shape: "array" },
   { key: "ifcAssessment", title: "IFC Performance Standards assessment", hint: "Assess applicability, gaps, actions, evidence and responsible owner against each applicable lender standard.", shape: "array" },
+  { key: "remediationPlan", title: "Contamination remediation & closure plan", hint: "Optional oil and gas / contaminated land workstream for source characterisation, delineation, remediation objectives, treatment, verification and closure.", shape: "object" },
 ] as const;
 
 export type ESIASection = typeof ESIA_SECTIONS[number]["key"];
 
 export const ESIA_DEFAULTS: Record<ESIASection, unknown> = {
+  reportNarrative: { executiveSummary: "", nonTechnicalSummary: "", projectNeedAndJustification: "", legalAndInstitutionalFramework: "", alternativesAnalysis: [], assessmentMethodology: "", cumulativeAndTransboundaryEffects: "", conclusionsAndRecommendations: "" },
   baselineData: {
     physicalEnvironment: { climateAndMeteorology: "", geologyAndSoils: "", topographyAndDrainage: "", surfaceWaterAndGroundwater: "", airQuality: "", noiseAndVibration: "", landUseAndSensitiveReceptors: "" },
     biologicalEnvironment: { habitatsAndEcosystems: "", flora: "", fauna: "", protectedAreasAndCriticalHabitat: "", ecosystemServices: "" },
@@ -49,6 +52,7 @@ export const ESIA_DEFAULTS: Record<ESIASection, unknown> = {
     { authority: "Relevant State environmental / planning authorities", instrument: "Applicable State laws, permits and development approvals", obligation: "Identify state and local requirements for the project location and proposed activities.", applicability: "To be assessed", evidence: "", status: "Not started", responsible: "" },
     { authority: "Sector regulator (where applicable)", instrument: "Applicable oil and gas, power, mining, transport or infrastructure requirements", obligation: "Identify project-specific licences, environmental plans, spill / emergency requirements and approvals. Examples may include NOSDRA or NUPRC for relevant oil and gas activities.", applicability: "Project dependent", evidence: "", status: "Not started", responsible: "" }
   ],
+  remediationPlan: { incidentOrContaminationSource: "", siteHistoryAndReleaseCircumstances: "", contaminantsOfConcern: [], affectedMedia: [], delineationAndSamplingPlan: "", conceptualSiteModel: "", remediationObjectivesAndCriteria: "", remediationOptionsAssessment: [], selectedRemediationApproach: "", contaminatedMaterialsAndWasteManagement: "", healthSafetyAndCommunityControls: "", confirmatorySamplingAndVerification: "", siteReinstatement: "", closureCriteria: "", longTermMonitoring: "", notificationsAndRegulatoryInterfaces: [] },
   ifcAssessment: [
     { standard: "PS1", title: "Assessment and Management of Environmental and Social Risks and Impacts", applicability: "To be assessed", gaps: "", actionPlan: "", evidence: "", owner: "", status: "Open" },
     { standard: "PS2", title: "Labour and Working Conditions", applicability: "To be assessed", gaps: "", actionPlan: "", evidence: "", owner: "", status: "Open" },
