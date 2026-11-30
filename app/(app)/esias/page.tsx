@@ -22,7 +22,7 @@ export default async function ESIAWorkspacePage() {
     <div className="grid sm:grid-cols-3 gap-3">
       <Metric label="Total assessments" value={projects.length} />
       <Metric label="Active assignments" value={active} />
-      <Metric label="Approved" value={approved} />
+      <Metric label="Decision recorded" value={approved} />
     </div>
     <section className="rounded-xl border bg-white overflow-hidden">
       <div className="px-5 py-4 border-b flex items-center justify-between"><div><h2 className="font-semibold">Assessment portfolio</h2><p className="text-xs text-neutral-500 mt-1">Organisation-isolated project register</p></div><span className="text-xs text-neutral-500">{projects.length} projects</span></div>
