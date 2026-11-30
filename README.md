@@ -4,20 +4,24 @@ PhaseOne is a multi-vertical, organisation-scoped environmental assessment appli
 
 ## Product architecture
 - Shared Next.js application, Auth.js credentials authentication, PostgreSQL database and private object storage.
-- Organisation-scoped access to project records and reports.
+- Organisation-scoped access to project records, reports and private evidence files.
 - Nigeria ESIA workspace at `/esias`.
 - Original Phase I ESA workflow retained at `/sites`.
 - Versioned report snapshots and browser print-to-PDF assembly.
+- Integration coverage for Nigeria ESIA project isolation, report snapshots and private evidence retrieval.
 
 ## Nigeria ESIA vertical
 Project files include:
 - Project proponent, sector, location, assessment type, lender / DFI and financing framework.
 - Workflow from project registration and screening through scoping, Terms of Reference, baseline studies, impact assessment, draft report, disclosure, final report, approval and monitoring.
-- Environmental and social baseline data structure.
+- Environmental and social baseline data structure, methodology and data-gap tracking.
+- ESIA narrative sections for non-technical summary, project justification, alternatives, assessment approach, cumulative / transboundary effects and conclusions.
 - Stakeholder mapping, consultation records, information disclosure and grievance mechanism.
 - Impact register and Environmental & Social Management Plan (ESMP).
 - Nigeria regulatory obligations register, including FMEnv EIA process and relevant NESREA / State / sector permits.
 - IFC Performance Standards 1–8 applicability and action tracker.
+- Optional oil and gas / contaminated-land remediation and closure plan.
+- Private supporting-evidence library for baseline surveys, laboratory results, GIS, consultation records, permits and specialist studies.
 - Saved, versioned report snapshots and print-ready report assembly.
 
 ## Regulatory framework notes
