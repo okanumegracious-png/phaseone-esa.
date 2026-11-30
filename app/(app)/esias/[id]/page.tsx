@@ -15,6 +15,8 @@ export default async function ESIAProjectPage({ params }: { params: Promise<{ id
   if (!project) notFound();
 
   const values: Record<string, unknown> = {
+    reportNarrative: project.reportNarrative ?? ESIA_DEFAULTS.reportNarrative,
+    remediationPlan: project.remediationPlan ?? ESIA_DEFAULTS.remediationPlan,
     baselineData: project.baselineData ?? ESIA_DEFAULTS.baselineData,
     stakeholderEngagement: project.stakeholderEngagement ?? ESIA_DEFAULTS.stakeholderEngagement,
     impactRegister: project.impactRegister ?? ESIA_DEFAULTS.impactRegister,
