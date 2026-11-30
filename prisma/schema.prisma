@@ -164,7 +164,7 @@ enum ESIAStatus {
   TECHNICAL_REVIEW
   CLIENT_REVIEW
   SUBMITTED
-  APPROVED
+  DECISION_RECORDED
   CLOSED
 }
 
@@ -188,6 +188,10 @@ model ESIAProject {
   lender String?
   financingFramework String?
   consultantLead String?
+  approvalAuthority String?
+  approvalReference String?
+  approvalDate DateTime?
+  approvalConditions String?
   stage ESIAStage @default(PROJECT_REGISTRATION)
   status ESIAStatus @default(INTAKE)
   baselineData Json?
