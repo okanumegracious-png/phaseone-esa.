@@ -6,7 +6,7 @@ export default function LoginPage() {
   return <div className="min-h-screen flex items-center justify-center p-6">
     <form action={formAction} className="w-full max-w-sm bg-white rounded-lg border p-8 shadow-sm">
       <h1 className="text-xl font-semibold mb-1">PhaseOne</h1>
-      <p className="text-sm text-neutral-500 mb-6">Phase I ESA report assembly</p>
+      <p className="text-sm text-neutral-500 mb-6">Environmental & social assessment workspace</p>
       <label className="block text-sm font-medium mb-1">Email</label>
       <input name="email" type="email" required className="w-full border rounded px-3 py-2 mb-4 text-sm" placeholder="you@firm.com" />
       <label className="block text-sm font-medium mb-1">Password</label>
