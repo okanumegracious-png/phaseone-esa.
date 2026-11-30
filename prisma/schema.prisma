@@ -38,6 +38,7 @@ model Org {
   createdAt DateTime @default(now())
   users User[]
   sites Site[]
+  esiaProjects ESIAProject[]
 }
 model User {
   id String @id @default(cuid())
@@ -50,6 +51,8 @@ model User {
   createdAt DateTime @default(now())
   sites Site[]
   reports Report[]
+  createdESIAProjects ESIAProject[] @relation("ESIAProjectCreator")
+  esiaReports ESIAReport[] @relation("ESIAReportCreator")
 }
 model Site {
   id String @id @default(cuid())
@@ -138,4 +141,79 @@ model Report {
   createdById String
   createdBy User @relation(fields: [createdById], references: [id])
   createdAt DateTime @default(now())
+}
+
+
+enum ESIAStage {
+  PROJECT_REGISTRATION
+  SCREENING
+  SCOPING
+  TOR_APPROVAL
+  BASELINE_STUDIES
+  IMPACT_ASSESSMENT
+  DRAFT_ESIA
+  PUBLIC_DISCLOSURE
+  FINAL_ESIA
+  APPROVAL
+  MONITORING
+}
+
+enum ESIAStatus {
+  INTAKE
+  ACTIVE
+  TECHNICAL_REVIEW
+  CLIENT_REVIEW
+  SUBMITTED
+  APPROVED
+  CLOSED
+}
+
+model ESIAProject {
+  id String @id @default(cuid())
+  orgId String
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("ESIAProjectCreator", fields: [createdById], references: [id])
+  title String
+  proponent String
+  sector String
+  assessmentType String @default("ESIA")
+  projectDescription String
+  projectLocation String
+  state String
+  lga String?
+  coordinates String?
+  projectPhase String?
+  projectCategory String?
+  lender String?
+  financingFramework String?
+  consultantLead String?
+  stage ESIAStage @default(PROJECT_REGISTRATION)
+  status ESIAStatus @default(INTAKE)
+  baselineData Json?
+  stakeholderEngagement Json?
+  impactRegister Json?
+  esmp Json?
+  regulatoryRegister Json?
+  ifcAssessment Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  reports ESIAReport[]
+  @@index([orgId, createdAt])
+  @@index([createdById])
+  @@index([stage, status])
+}
+
+model ESIAReport {
+  id String @id @default(cuid())
+  projectId String
+  project ESIAProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  version Int @default(1)
+  status ReportStatus @default(DRAFT)
+  snapshot Json
+  createdById String
+  createdBy User @relation("ESIAReportCreator", fields: [createdById], references: [id])
+  createdAt DateTime @default(now())
+  @@unique([projectId, version])
+  @@index([createdById])
 }
