@@ -52,6 +52,6 @@ export default function WelcomePage() {
         </div>
       </div>
     </section>
-    <p className="pb-2 text-center text-xs text-neutral-400">PhaseOne · Environmental assessment and reporting workspace</p>
+    <p className="pb-2 text-center text-xs text-neutral-400">Built by Gracious</p>
   </div>;
 }
