@@ -22,6 +22,7 @@ export default async function ESIAReportPage({ params }: { params: Promise<{ id:
       stage: project.stage, status: project.status
     },
     organisation: { name: project.org.name },
+    reportNarrative: project.reportNarrative, remediationPlan: project.remediationPlan,
     baselineData: project.baselineData, stakeholderEngagement: project.stakeholderEngagement,
     impactRegister: project.impactRegister, esmp: project.esmp,
     regulatoryRegister: project.regulatoryRegister, ifcAssessment: project.ifcAssessment, documents: project.files.map(file => ({fileName:file.fileName,category:file.category,mimeType:file.mimeType,sizeBytes:file.sizeBytes,url:file.url,notes:file.notes,uploadedAt:file.createdAt.toISOString()}))
