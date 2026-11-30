@@ -151,7 +151,7 @@ export async function saveESIAReport(projectId: string) {
       projectCategory: project.projectCategory, lender: project.lender,
       financingFramework: project.financingFramework, consultantLead: project.consultantLead,
       approvalAuthority: project.approvalAuthority, approvalReference: project.approvalReference,
-      approvalDate: project.approvalDate, approvalConditions: project.approvalConditions,
+      approvalDate: project.approvalDate?.toISOString() ?? null, approvalConditions: project.approvalConditions,
       stage: project.stage, status: project.status
     },
     organisation: { name: project.org.name },
