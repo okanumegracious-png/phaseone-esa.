@@ -1,0 +1,145 @@
+"use server";
+
+import { Prisma } from "@prisma/client";
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { requireSession } from "@/lib/session";
+import { ESIA_DEFAULTS, ESIASection } from "@/lib/esia";
+
+const ProjectInput = z.object({
+  title: z.string().trim().min(3).max(180),
+  proponent: z.string().trim().min(2).max(180),
+  sector: z.string().trim().min(2).max(100),
+  assessmentType: z.enum(["EIA", "ESIA", "ESIA / ESMP", "ESMP", "RAP / LRP", "Environmental Audit"]),
+  projectDescription: z.string().trim().min(10).max(10000),
+  projectLocation: z.string().trim().min(3).max(300),
+  state: z.string().trim().min(2).max(100),
+  lga: z.string().trim().max(100).optional(),
+  coordinates: z.string().trim().max(120).optional(),
+  projectPhase: z.string().trim().max(100).optional(),
+  projectCategory: z.string().trim().max(100).optional(),
+  lender: z.string().trim().max(180).optional(),
+  financingFramework: z.string().trim().max(180).optional(),
+  consultantLead: z.string().trim().max(180).optional()
+});
+
+export async function createESIAProject(formData: FormData) {
+  const { orgId, userId } = await requireSession();
+  const parsed = ProjectInput.safeParse({
+    title: formData.get("title"),
+    proponent: formData.get("proponent"),
+    sector: formData.get("sector"),
+    assessmentType: formData.get("assessmentType"),
+    projectDescription: formData.get("projectDescription"),
+    projectLocation: formData.get("projectLocation"),
+    state: formData.get("state"),
+    lga: formData.get("lga") || undefined,
+    coordinates: formData.get("coordinates") || undefined,
+    projectPhase: formData.get("projectPhase") || undefined,
+    projectCategory: formData.get("projectCategory") || undefined,
+    lender: formData.get("lender") || undefined,
+    financingFramework: formData.get("financingFramework") || undefined,
+    consultantLead: formData.get("consultantLead") || undefined
+  });
+  if (!parsed.success) throw new Error("Complete the required project information and try again.");
+
+  const project = await prisma.eSIAProject.create({
+    data: {
+      ...parsed.data,
+      orgId,
+      createdById: userId,
+      baselineData: ESIA_DEFAULTS.baselineData as Prisma.InputJsonValue,
+      stakeholderEngagement: ESIA_DEFAULTS.stakeholderEngagement as Prisma.InputJsonValue,
+      impactRegister: ESIA_DEFAULTS.impactRegister as Prisma.InputJsonValue,
+      esmp: ESIA_DEFAULTS.esmp as Prisma.InputJsonValue,
+      regulatoryRegister: ESIA_DEFAULTS.regulatoryRegister as Prisma.InputJsonValue,
+      ifcAssessment: ESIA_DEFAULTS.ifcAssessment as Prisma.InputJsonValue
+    },
+    select: { id: true }
+  });
+  revalidatePath("/esias");
+  redirect("/esias/" + project.id);
+}
+
+async function getOwnedProject(projectId: string, orgId: string) {
+  return prisma.eSIAProject.findFirst({ where: { id: projectId, orgId }, select: { id: true } });
+}
+
+export async function updateESIAStage(projectId: string, formData: FormData) {
+  const { orgId } = await requireSession();
+  if (!(await getOwnedProject(projectId, orgId))) throw new Error("Project not found.");
+  const stage = z.enum(["PROJECT_REGISTRATION","SCREENING","SCOPING","TOR_APPROVAL","BASELINE_STUDIES","IMPACT_ASSESSMENT","DRAFT_ESIA","PUBLIC_DISCLOSURE","FINAL_ESIA","APPROVAL","MONITORING"]).safeParse(formData.get("stage"));
+  const status = z.enum(["INTAKE","ACTIVE","TECHNICAL_REVIEW","CLIENT_REVIEW","SUBMITTED","APPROVED","CLOSED"]).safeParse(formData.get("status"));
+  if (!stage.success || !status.success) throw new Error("Choose a valid workflow stage and status.");
+  await prisma.eSIAProject.update({ where: { id: projectId }, data: { stage: stage.data, status: status.data } });
+  revalidatePath("/esias/" + projectId);
+  revalidatePath("/esias");
+}
+
+export async function saveESIASection(projectId: string, section: ESIASection, formData: FormData) {
+  const { orgId } = await requireSession();
+  if (!(await getOwnedProject(projectId, orgId))) throw new Error("Project not found.");
+  const raw = String(formData.get("content") || "");
+  if (raw.length < 2 || raw.length > 50000) throw new Error("Section content must be between 2 and 50,000 characters.");
+
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { throw new Error("Enter valid JSON before saving this section."); }
+  if (!parsed || typeof parsed !== "object") throw new Error("Section data must be a JSON object or array.");
+
+  const arraySections: ESIASection[] = ["impactRegister", "esmp", "regulatoryRegister", "ifcAssessment"];
+  if (arraySections.includes(section) && !Array.isArray(parsed)) throw new Error("This register must be a JSON array.");
+  if (!arraySections.includes(section) && (Array.isArray(parsed) || parsed === null)) throw new Error("This section must be a JSON object.");
+
+  const json = parsed as Prisma.InputJsonValue;
+  switch (section) {
+    case "baselineData": await prisma.eSIAProject.update({ where: { id: projectId }, data: { baselineData: json } }); break;
+    case "stakeholderEngagement": await prisma.eSIAProject.update({ where: { id: projectId }, data: { stakeholderEngagement: json } }); break;
+    case "impactRegister": await prisma.eSIAProject.update({ where: { id: projectId }, data: { impactRegister: json } }); break;
+    case "esmp": await prisma.eSIAProject.update({ where: { id: projectId }, data: { esmp: json } }); break;
+    case "regulatoryRegister": await prisma.eSIAProject.update({ where: { id: projectId }, data: { regulatoryRegister: json } }); break;
+    case "ifcAssessment": await prisma.eSIAProject.update({ where: { id: projectId }, data: { ifcAssessment: json } }); break;
+  }
+  revalidatePath("/esias/" + projectId);
+  revalidatePath("/esias/" + projectId + "/report");
+}
+
+export async function saveESIAReport(projectId: string) {
+  const { orgId, userId } = await requireSession();
+  const project = await prisma.eSIAProject.findFirst({ where: { id: projectId, orgId }, include: { org: true } });
+  if (!project) throw new Error("Project not found.");
+  const latest = await prisma.eSIAReport.findFirst({ where: { projectId }, orderBy: { version: "desc" }, select: { version: true } });
+  const version = (latest?.version ?? 0) + 1;
+  const snapshot = {
+    generatedAt: new Date().toISOString(),
+    project: {
+      id: project.id, title: project.title, proponent: project.proponent, sector: project.sector,
+      assessmentType: project.assessmentType, projectDescription: project.projectDescription,
+      projectLocation: project.projectLocation, state: project.state, lga: project.lga,
+      coordinates: project.coordinates, projectPhase: project.projectPhase,
+      projectCategory: project.projectCategory, lender: project.lender,
+      financingFramework: project.financingFramework, consultantLead: project.consultantLead,
+      stage: project.stage, status: project.status
+    },
+    organisation: { name: project.org.name },
+    framework: {
+      nigeria: "Environmental Impact Assessment Act No. 86 of 1992 (Cap. E12) and applicable EIA Procedures and Charges Regulations, S.I. No. 109 of 2021; project-specific NESREA and State obligations to be verified",
+      lender: project.financingFramework || "Confirm applicable lender environmental and social framework",
+      ifc: "IFC Performance Standards (2012) — applicability and lender adoption to be confirmed"
+    },
+    baselineData: project.baselineData,
+    stakeholderEngagement: project.stakeholderEngagement,
+    impactRegister: project.impactRegister,
+    esmp: project.esmp,
+    regulatoryRegister: project.regulatoryRegister,
+    ifcAssessment: project.ifcAssessment
+  };
+  const report = await prisma.eSIAReport.create({
+    data: { projectId, createdById: userId, version, snapshot: snapshot as Prisma.InputJsonValue },
+    select: { id: true }
+  });
+  revalidatePath("/esias/" + projectId);
+  revalidatePath("/esias/" + projectId + "/report");
+  redirect("/esias/" + projectId + "/report?version=" + version);
+}
