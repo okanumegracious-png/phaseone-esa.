@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { ESIA_DEFAULTS, ESIA_SECTIONS, ESIA_STAGES, ESIA_STATUS_LABEL } from "@/lib/esia";
-import { saveESIAReport, saveESIASection, updateESIAStage } from "../actions";
+import { saveESIAApprovalDetails, saveESIAReport, saveESIASection, updateESIAStage } from "../actions";
 
 export default async function ESIAProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -47,6 +47,8 @@ export default async function ESIAProjectPage({ params }: { params: Promise<{ id
       </form>
     </section>
 
+    <section className="rounded-xl border bg-white p-5"><h2 className="font-semibold">Regulatory decision record</h2><p className="text-xs text-neutral-500 mt-1 mb-4">Capture the authority decision only when an official written decision or certificate has been received. This does not create or imply approval.</p><form action={saveESIAApprovalDetails.bind(null,id)} className="grid md:grid-cols-2 gap-3"><Field label="Issuing authority" name="authority" value={project.approvalAuthority || ""}/><Field label="Decision / certificate reference" name="reference" value={project.approvalReference || ""}/><Field label="Decision date" name="date" type="date" value={project.approvalDate ? project.approvalDate.toISOString().slice(0,10) : ""}/><label className="block md:col-span-2"><span className="block text-xs font-medium mb-1">Conditions and obligations</span><textarea name="conditions" rows={3} defaultValue={project.approvalConditions || ""} className="w-full border rounded-lg px-3 py-2 text-sm"/></label><div className="md:col-span-2 flex justify-end"><button className="rounded-lg border px-4 py-2 text-sm">Save decision record</button></div></form></section>
+
     <section><div className="flex flex-wrap justify-between items-end gap-2 mb-3"><div><h2 className="text-lg font-semibold">Technical workstreams</h2><p className="text-xs text-neutral-500 mt-1">Edit each register as the assessment progresses. Each section is saved independently.</p></div><p className="text-xs text-neutral-500">Last updated {project.updatedAt.toLocaleString("en-GB")}</p></div>
       <div className="grid gap-4">{ESIA_SECTIONS.map(section=><details key={section.key} className="group rounded-xl border bg-white" open={section.key==="regulatoryRegister" || section.key==="ifcAssessment"}>
         <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-4"><div><h3 className="font-semibold text-sm">{section.title}</h3><p className="text-xs text-neutral-500 mt-1">{section.hint}</p></div><div className="flex items-center gap-3 shrink-0"><span className="text-xs text-neutral-500">{count(values[section.key])} {section.shape==="array"?"entries":"section"}</span><span className="text-neutral-400 group-open:rotate-180 transition-transform">⌄</span></div></summary>
@@ -58,4 +60,5 @@ export default async function ESIAProjectPage({ params }: { params: Promise<{ id
     <p className="text-xs text-neutral-400">Report snapshots saved: {project.reports.length ? "Latest version " + project.reports[0].version : "None yet"}</p>
   </div>;
 }
+function Field({label,name,value,type="text"}:{label:string;name:string;value:string;type?:string}) { return <label className="block"><span className="block text-xs font-medium mb-1">{label}</span><input name={name} type={type} defaultValue={value} className="w-full border rounded-lg px-3 py-2 text-sm"/></label>; }
 function Info({label,value}:{label:string;value:string}) { return <div className="rounded-xl border bg-white p-4 min-w-0"><p className="text-[11px] uppercase tracking-wide text-neutral-500">{label}</p><p className="text-sm font-medium mt-1 break-words">{value}</p></div>; }
