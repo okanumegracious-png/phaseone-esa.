@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { ESIA_DEFAULTS, ESIASection } from "@/lib/esia";
+import { deleteStoredUpload, saveUpload } from "@/lib/uploads";
 
 const ProjectInput = z.object({
   title: z.string().trim().min(3).max(180),
@@ -108,6 +109,46 @@ export async function saveESIAApprovalDetails(projectId: string, formData: FormD
   revalidatePath("/esias/" + projectId + "/report");
 }
 
+const ESIA_FILE_CATEGORIES = ["Baseline survey", "Laboratory result", "GIS / mapping", "Stakeholder consultation", "Permit / approval", "Project design", "Biodiversity study", "Social study", "Health & safety", "Land / livelihood", "Other"] as const;
+
+export async function uploadESIAFile(projectId: string, formData: FormData) {
+  const { orgId, userId } = await requireSession();
+  const project = await prisma.eSIAProject.findFirst({ where: { id: projectId, orgId }, select: { id: true } });
+  if (!project) throw new Error("Project not found.");
+  const category = String(formData.get("category") || "Other");
+  if (!ESIA_FILE_CATEGORIES.includes(category as typeof ESIA_FILE_CATEGORIES[number])) throw new Error("Choose a valid document category.");
+  const notes = String(formData.get("notes") || "").trim().slice(0, 2000) || null;
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) throw new Error("Choose a document to upload.");
+  if (!["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic"].includes(file.type)) {
+    throw new Error("Upload a PDF or supported image file.");
+  }
+  const fileName = file.name.normalize("NFKC").replace(/[^a-zA-Z0-9._() -]/g, "_").slice(0, 240) || "evidence";
+  const url = await saveUpload(file, orgId, projectId, "documents");
+  try {
+    await prisma.eSIAFile.create({
+      data: { projectId, uploadedById: userId, fileName, category, mimeType: file.type, sizeBytes: file.size, url, notes }
+    });
+  } catch (error) {
+    await deleteStoredUpload(url).catch(() => undefined);
+    throw error;
+  }
+  revalidatePath("/esias/" + projectId);
+  revalidatePath("/esias/" + projectId + "/report");
+}
+
+export async function deleteESIAFile(projectId: string, fileId: string) {
+  const { orgId } = await requireSession();
+  const project = await prisma.eSIAProject.findFirst({ where: { id: projectId, orgId }, select: { id: true } });
+  if (!project) throw new Error("Project not found.");
+  const file = await prisma.eSIAFile.findFirst({ where: { id: fileId, projectId }, select: { id: true, url: true } });
+  if (!file) throw new Error("Document not found.");
+  await prisma.eSIAFile.delete({ where: { id: file.id } });
+  await deleteStoredUpload(file.url).catch(() => undefined);
+  revalidatePath("/esias/" + projectId);
+  revalidatePath("/esias/" + projectId + "/report");
+}
+
 export async function saveESIASection(projectId: string, section: ESIASection, formData: FormData) {
   const { orgId } = await requireSession();
   if (!(await getOwnedProject(projectId, orgId))) throw new Error("Project not found.");
@@ -137,7 +178,7 @@ export async function saveESIASection(projectId: string, section: ESIASection, f
 
 export async function saveESIAReport(projectId: string) {
   const { orgId, userId } = await requireSession();
-  const project = await prisma.eSIAProject.findFirst({ where: { id: projectId, orgId }, include: { org: true } });
+  const project = await prisma.eSIAProject.findFirst({ where: { id: projectId, orgId }, include: { org: true, files: { orderBy: { createdAt: "asc" } } } });
   if (!project) throw new Error("Project not found.");
   const latest = await prisma.eSIAReport.findFirst({ where: { projectId }, orderBy: { version: "desc" }, select: { version: true } });
   const version = (latest?.version ?? 0) + 1;
@@ -165,7 +206,8 @@ export async function saveESIAReport(projectId: string) {
     impactRegister: project.impactRegister,
     esmp: project.esmp,
     regulatoryRegister: project.regulatoryRegister,
-    ifcAssessment: project.ifcAssessment
+    ifcAssessment: project.ifcAssessment,
+    documents: project.files.map(file => ({ fileName: file.fileName, category: file.category, mimeType: file.mimeType, sizeBytes: file.sizeBytes, url: file.url, notes: file.notes, uploadedAt: file.createdAt.toISOString() }))
   };
   const report = await prisma.eSIAReport.create({
     data: { projectId, createdById: userId, version, snapshot: snapshot as Prisma.InputJsonValue },
