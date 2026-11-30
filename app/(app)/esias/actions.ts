@@ -51,6 +51,8 @@ export async function createESIAProject(formData: FormData) {
       ...parsed.data,
       orgId,
       createdById: userId,
+      reportNarrative: ESIA_DEFAULTS.reportNarrative as Prisma.InputJsonValue,
+      remediationPlan: ESIA_DEFAULTS.remediationPlan as Prisma.InputJsonValue,
       baselineData: ESIA_DEFAULTS.baselineData as Prisma.InputJsonValue,
       stakeholderEngagement: ESIA_DEFAULTS.stakeholderEngagement as Prisma.InputJsonValue,
       impactRegister: ESIA_DEFAULTS.impactRegister as Prisma.InputJsonValue,
@@ -165,6 +167,8 @@ export async function saveESIASection(projectId: string, section: ESIASection, f
 
   const json = parsed as Prisma.InputJsonValue;
   switch (section) {
+    case "reportNarrative": await prisma.eSIAProject.update({ where: { id: projectId }, data: { reportNarrative: json } }); break;
+    case "remediationPlan": await prisma.eSIAProject.update({ where: { id: projectId }, data: { remediationPlan: json } }); break;
     case "baselineData": await prisma.eSIAProject.update({ where: { id: projectId }, data: { baselineData: json } }); break;
     case "stakeholderEngagement": await prisma.eSIAProject.update({ where: { id: projectId }, data: { stakeholderEngagement: json } }); break;
     case "impactRegister": await prisma.eSIAProject.update({ where: { id: projectId }, data: { impactRegister: json } }); break;
@@ -201,6 +205,8 @@ export async function saveESIAReport(projectId: string) {
       lender: project.financingFramework || "Confirm applicable lender environmental and social framework",
       ifc: "IFC Performance Standards (2012) — applicability and lender adoption to be confirmed"
     },
+    reportNarrative: project.reportNarrative,
+    remediationPlan: project.remediationPlan,
     baselineData: project.baselineData,
     stakeholderEngagement: project.stakeholderEngagement,
     impactRegister: project.impactRegister,
