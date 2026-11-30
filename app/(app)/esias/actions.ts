@@ -201,7 +201,8 @@ export async function saveESIAReport(projectId: string) {
     },
     organisation: { name: project.org.name },
     framework: {
-      nigeria: "Environmental Impact Assessment Act No. 86 of 1992 (Cap. E12) and applicable EIA Procedures and Charges Regulations, S.I. No. 109 of 2021; project-specific NESREA and State obligations to be verified",
+      nigeria: "Environmental Impact Assessment Act No. 86 of 1992 (Cap. E12) and applicable EIA Procedures and Charges Regulations, S.I. No. 109 of 2021. The Federal Ministry of Environment Environmental Assessment Department administers the federal EIA process.",
+      nesrea: "NESREA National Environmental Regulations and permits are complementary, activity-specific obligations. They do not replace FMEnv EIA screening, review or approval.",
       lender: project.financingFramework || "Confirm applicable lender environmental and social framework",
       ifc: "IFC Performance Standards (2012) — applicability and lender adoption to be confirmed"
     },
