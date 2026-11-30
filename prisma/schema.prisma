@@ -53,6 +53,7 @@ model User {
   reports Report[]
   createdESIAProjects ESIAProject[] @relation("ESIAProjectCreator")
   esiaReports ESIAReport[] @relation("ESIAReportCreator")
+  esiaFiles ESIAFile[] @relation("ESIAFileUploader")
 }
 model Site {
   id String @id @default(cuid())
@@ -203,6 +204,7 @@ model ESIAProject {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   reports ESIAReport[]
+  files ESIAFile[]
   @@index([orgId, createdAt])
   @@index([createdById])
   @@index([stage, status])
@@ -220,4 +222,22 @@ model ESIAReport {
   createdAt DateTime @default(now())
   @@unique([projectId, version])
   @@index([createdById])
+}
+
+
+model ESIAFile {
+  id String @id @default(cuid())
+  projectId String
+  project ESIAProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploadedById String
+  uploadedBy User @relation("ESIAFileUploader", fields: [uploadedById], references: [id])
+  fileName String
+  category String
+  mimeType String
+  sizeBytes Int
+  url String @unique
+  notes String?
+  createdAt DateTime @default(now())
+  @@index([projectId, createdAt])
+  @@index([uploadedById])
 }
