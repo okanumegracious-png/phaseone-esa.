@@ -10,8 +10,8 @@ export default async function ESIAWorkspacePage() {
     orderBy: { updatedAt: "desc" },
     include: { _count: { select: { reports: true } } }
   });
-  const active = projects.filter(p => !["APPROVED", "CLOSED"].includes(p.status)).length;
-  const approved = projects.filter(p => p.status === "APPROVED").length;
+  const active = projects.filter(p => !["DECISION_RECORDED", "CLOSED"].includes(p.status)).length;
+  const approved = projects.filter(p => p.status === "DECISION_RECORDED").length;
   const stageLabel = (value: string) => ESIA_STAGES.find(([key]) => key === value)?.[1] || value;
 
   return <div className="space-y-7">
