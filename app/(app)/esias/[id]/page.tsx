@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { requireSession } from "@/lib/session";
+import { ESIA_DEFAULTS, ESIA_SECTIONS, ESIA_STAGES, ESIA_STATUS_LABEL } from "@/lib/esia";
+import { saveESIAReport, saveESIASection, updateESIAStage } from "../actions";
+
+export default async function ESIAProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { orgId } = await requireSession();
+  const project = await prisma.eSIAProject.findFirst({
+    where: { id, orgId },
+    include: { reports: { orderBy: { version: "desc" }, take: 1 } }
+  });
+  if (!project) notFound();
+
+  const values: Record<string, unknown> = {
+    baselineData: project.baselineData ?? ESIA_DEFAULTS.baselineData,
+    stakeholderEngagement: project.stakeholderEngagement ?? ESIA_DEFAULTS.stakeholderEngagement,
+    impactRegister: project.impactRegister ?? ESIA_DEFAULTS.impactRegister,
+    esmp: project.esmp ?? ESIA_DEFAULTS.esmp,
+    regulatoryRegister: project.regulatoryRegister ?? ESIA_DEFAULTS.regulatoryRegister,
+    ifcAssessment: project.ifcAssessment ?? ESIA_DEFAULTS.ifcAssessment
+  };
+  const currentStage = ESIA_STAGES.find(([key]) => key === project.stage)?.[1] || project.stage;
+  const count = (value: unknown) => Array.isArray(value) ? value.length : 0;
+
+  return <div className="space-y-7">
+    <div><Link href="/esias" className="text-xs text-neutral-500 hover:text-neutral-900">← ESIA workspace</Link>
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-widest text-emerald-700 font-semibold">{project.sector} · {project.assessmentType}</p><h1 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">{project.title}</h1><p className="text-sm text-neutral-500 mt-2">{project.proponent} · {project.projectLocation}, {project.state}{project.lga ? " · " + project.lga : ""}</p></div><div className="flex gap-2"><Link href={"/esias/" + id + "/report"} className="rounded-lg border px-3 py-2 text-sm hover:bg-neutral-50">Report assembly</Link><form action={saveESIAReport.bind(null,id)}><button className="rounded-lg bg-emerald-800 text-white px-3 py-2 text-sm hover:bg-emerald-900">Save report snapshot</button></form></div></div>
+    </div>
+
+    <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <Info label="Project proponent" value={project.proponent}/>
+      <Info label="Project location" value={project.projectLocation + ", " + project.state}/>
+      <Info label="Lender / DFI" value={project.lender || "Not specified"}/>
+      <Info label="Financing framework" value={project.financingFramework || "To be confirmed"}/>
+    </section>
+
+    <section className="rounded-xl border bg-white p-5">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-4"><div><h2 className="font-semibold">Assessment workflow</h2><p className="text-xs text-neutral-500 mt-1">Track the project’s current stage and internal review status.</p></div><span className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1 text-xs font-medium">{ESIA_STATUS_LABEL[project.status]}</span></div>
+      <div className="flex flex-wrap gap-1.5 mb-5">{ESIA_STAGES.map(([key,label],i)=><span key={key} className={"text-[10px] rounded-full px-2.5 py-1 " +(key===project.stage?"bg-emerald-800 text-white":i<ESIA_STAGES.findIndex(([stage])=>stage===project.stage)?"bg-emerald-50 text-emerald-800":"bg-neutral-100 text-neutral-500")}>{i+1}. {label}</span>)}</div>
+      <form action={updateESIAStage.bind(null,id)} className="grid md:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+        <label className="block"><span className="block text-xs font-medium mb-1">Current stage</span><select name="stage" defaultValue={project.stage} className="w-full border rounded-lg px-3 py-2 text-sm bg-white">{ESIA_STAGES.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+        <label className="block"><span className="block text-xs font-medium mb-1">Project status</span><select name="status" defaultValue={project.status} className="w-full border rounded-lg px-3 py-2 text-sm bg-white">{Object.entries(ESIA_STATUS_LABEL).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+        <button className="rounded-lg border px-4 py-2 text-sm hover:bg-neutral-50">Update workflow</button>
+      </form>
+    </section>
+
+    <section><div className="flex flex-wrap justify-between items-end gap-2 mb-3"><div><h2 className="text-lg font-semibold">Technical workstreams</h2><p className="text-xs text-neutral-500 mt-1">Edit each register as the assessment progresses. Each section is saved independently.</p></div><p className="text-xs text-neutral-500">Last updated {project.updatedAt.toLocaleString("en-GB")}</p></div>
+      <div className="grid gap-4">{ESIA_SECTIONS.map(section=><details key={section.key} className="group rounded-xl border bg-white" open={section.key==="regulatoryRegister" || section.key==="ifcAssessment"}>
+        <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-4"><div><h3 className="font-semibold text-sm">{section.title}</h3><p className="text-xs text-neutral-500 mt-1">{section.hint}</p></div><div className="flex items-center gap-3 shrink-0"><span className="text-xs text-neutral-500">{count(values[section.key])} {section.shape==="array"?"entries":"section"}</span><span className="text-neutral-400 group-open:rotate-180 transition-transform">⌄</span></div></summary>
+        <div className="border-t px-5 py-4"><form action={saveESIASection.bind(null,id,section.key)} className="space-y-3"><label className="block text-xs font-medium text-neutral-600" htmlFor={section.key}>Structured section data (JSON)</label><textarea id={section.key} name="content" required rows={section.key==="baselineData"||section.key==="stakeholderEngagement"?16:12} defaultValue={JSON.stringify(values[section.key],null,2)} spellCheck={false} className="w-full rounded-lg border bg-neutral-50 px-3 py-3 text-xs leading-5 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700/20"/><div className="flex justify-between items-center gap-3"><p className="text-[11px] text-neutral-400">Valid JSON required · Maximum 50,000 characters</p><button className="rounded-lg bg-neutral-900 text-white px-4 py-2 text-xs font-medium hover:bg-neutral-700">Save section</button></div></form></div>
+      </details>)}</div>
+    </section>
+
+    <section className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950"><strong>Professional and regulatory review required.</strong> This workspace organises evidence and report content; it does not determine statutory screening category, certify regulatory compliance or replace FMEnv decisions, NESREA permits, lender appraisal, specialist studies or qualified consultant sign-off. Confirm all current requirements and project-specific applicability before submission.</section>
+    <p className="text-xs text-neutral-400">Report snapshots saved: {project.reports.length ? "Latest version " + project.reports[0].version : "None yet"}</p>
+  </div>;
+}
+function Info({label,value}:{label:string;value:string}) { return <div className="rounded-xl border bg-white p-4 min-w-0"><p className="text-[11px] uppercase tracking-wide text-neutral-500">{label}</p><p className="text-sm font-medium mt-1 break-words">{value}</p></div>; }
