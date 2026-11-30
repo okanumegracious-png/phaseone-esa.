@@ -22,6 +22,12 @@ export default async function ESIAReportPage({ params }: { params: Promise<{ id:
       stage: project.stage, status: project.status
     },
     organisation: { name: project.org.name },
+    framework: {
+      nigeria: "Environmental Impact Assessment Act No. 86 of 1992 (Cap. E12) and applicable EIA Procedures and Charges Regulations, S.I. No. 109 of 2021. The Federal Ministry of Environment Environmental Assessment Department administers the federal EIA process.",
+      nesrea: "NESREA National Environmental Regulations and permits are complementary, activity-specific obligations. They do not replace FMEnv EIA screening, review or approval.",
+      lender: project.financingFramework || "Confirm applicable lender environmental and social framework",
+      ifc: "IFC Performance Standards (2012) — applicability and lender adoption to be confirmed"
+    },
     reportNarrative: project.reportNarrative, remediationPlan: project.remediationPlan,
     baselineData: project.baselineData, stakeholderEngagement: project.stakeholderEngagement,
     impactRegister: project.impactRegister, esmp: project.esmp,
@@ -31,6 +37,7 @@ export default async function ESIAReportPage({ params }: { params: Promise<{ id:
   const stage = ESIA_STAGES.find(([key]) => key === p.stage)?.[1] || String(p.stage || "Not set");
   const org = (snapshot.organisation || {}) as Record<string, unknown>;
   const sections: [string,string][] = [
+    ["framework","Applicable Nigerian and lender framework"],
     ["reportNarrative","Executive summary, alternatives and assessment approach"],
     ["baselineData","Environmental and social baseline"],
     ["stakeholderEngagement","Stakeholder engagement and disclosure"],
