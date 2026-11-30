@@ -18,7 +18,7 @@ CREATE TYPE "ESIAStatus" AS ENUM (
   'TECHNICAL_REVIEW',
   'CLIENT_REVIEW',
   'SUBMITTED',
-  'APPROVED',
+  'DECISION_RECORDED',
   'CLOSED'
 );
 
@@ -40,6 +40,10 @@ CREATE TABLE "ESIAProject" (
   "lender" TEXT,
   "financingFramework" TEXT,
   "consultantLead" TEXT,
+  "approvalAuthority" TEXT,
+  "approvalReference" TEXT,
+  "approvalDate" TIMESTAMP(3),
+  "approvalConditions" TEXT,
   "stage" "ESIAStage" NOT NULL DEFAULT 'PROJECT_REGISTRATION',
   "status" "ESIAStatus" NOT NULL DEFAULT 'INTAKE',
   "baselineData" JSONB,
