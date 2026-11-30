@@ -30,10 +30,12 @@ export default async function ESIAReportPage({ params }: { params: Promise<{ id:
   const stage = ESIA_STAGES.find(([key]) => key === p.stage)?.[1] || String(p.stage || "Not set");
   const org = (snapshot.organisation || {}) as Record<string, unknown>;
   const sections: [string,string][] = [
+    ["reportNarrative","Executive summary, alternatives and assessment approach"],
     ["baselineData","Environmental and social baseline"],
     ["stakeholderEngagement","Stakeholder engagement and disclosure"],
     ["impactRegister","Impact identification and evaluation"],
     ["esmp","Environmental and social management plan"],
+    ["remediationPlan","Contamination remediation and closure plan (where applicable)"],
     ["regulatoryRegister","Nigeria regulatory obligations and permits"],
     ["ifcAssessment","Lender environmental and social standards assessment"]
   ];
