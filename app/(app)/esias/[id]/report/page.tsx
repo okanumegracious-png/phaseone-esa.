@@ -10,7 +10,7 @@ import { saveESIAReport } from "../../actions";
 export default async function ESIAReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { orgId } = await requireSession();
-  const project = await prisma.eSIAProject.findFirst({ where: { id, orgId }, include: { org: true } });
+  const project = await prisma.eSIAProject.findFirst({ where: { id, orgId }, include: { org: true, files: { orderBy: { createdAt: "asc" } } } });
   if (!project) notFound();
   const latest = await prisma.eSIAReport.findFirst({ where: { projectId: id }, orderBy: { version: "desc" } });
   const snapshot = (latest?.snapshot ?? {
@@ -24,7 +24,7 @@ export default async function ESIAReportPage({ params }: { params: Promise<{ id:
     organisation: { name: project.org.name },
     baselineData: project.baselineData, stakeholderEngagement: project.stakeholderEngagement,
     impactRegister: project.impactRegister, esmp: project.esmp,
-    regulatoryRegister: project.regulatoryRegister, ifcAssessment: project.ifcAssessment
+    regulatoryRegister: project.regulatoryRegister, ifcAssessment: project.ifcAssessment, documents: project.files.map(file => ({fileName:file.fileName,category:file.category,mimeType:file.mimeType,sizeBytes:file.sizeBytes,url:file.url,notes:file.notes,uploadedAt:file.createdAt.toISOString()}))
   }) as Record<string, unknown>;
   const p = (snapshot.project || {}) as Record<string, unknown>;
   const stage = ESIA_STAGES.find(([key]) => key === p.stage)?.[1] || String(p.stage || "Not set");
@@ -49,6 +49,7 @@ export default async function ESIAReportPage({ params }: { params: Promise<{ id:
       </header>
       <section className="mb-8"><h3 className="text-xl font-semibold mb-3">1. Project description</h3><p className="text-sm leading-7 whitespace-pre-wrap">{String(p.projectDescription || "Project description not yet provided.")}</p><div className="grid sm:grid-cols-2 gap-4 mt-5 text-sm"><Meta label="Project phase" value={p.projectPhase}/><Meta label="FMEnv screening category" value={p.projectCategory}/><Meta label="State / LGA" value={String(p.state || "") + (p.lga ? " / " + String(p.lga) : "")}/><Meta label="Coordinates / corridor" value={p.coordinates}/></div></section>
       {sections.map(([key,title],i)=><section key={key} className="mb-8 break-inside-avoid"><h3 className="text-xl font-semibold mb-3">{i+2}. {title}</h3><ESIAJsonView value={snapshot[key]}/></section>)}
+      <section className="mb-8"><h3 className="text-xl font-semibold mb-3">8. Supporting documents and appendices</h3>{Array.isArray(snapshot.documents) && snapshot.documents.length ? <div className="space-y-2">{(snapshot.documents as Record<string,unknown>[]).map((file,i)=><div key={i} className="border-b pb-2 text-sm"><p className="font-medium">{String(file.fileName || "Supporting document")}</p><p className="text-xs text-neutral-500">{String(file.category || "Other")} · {file.sizeBytes ? (Number(file.sizeBytes)/1024/1024).toFixed(2)+" MB" : ""}</p>{file.notes ? <p className="text-xs text-neutral-600 mt-1">{String(file.notes)}</p> : null}<a href={String(file.url || "#")} className="no-print text-xs text-emerald-800 underline" target="_blank" rel="noreferrer">Open private source file ↗</a></div>)}</div> : <p className="text-sm text-neutral-400">No supporting documents have been attached.</p>}</section>
       <section className="mb-8"><h3 className="text-xl font-semibold mb-3">Regulatory decision and conditions</h3><ESIAJsonView value={{authority:p.approvalAuthority,reference:p.approvalReference,date:p.approvalDate,conditions:p.approvalConditions}}/></section>
       <section className="border-t pt-5 mt-10"><h3 className="font-semibold mb-2">Assessment status and limitations</h3><p className="text-xs leading-6 text-neutral-600">Current internal workflow status: {ESIA_STATUS_LABEL[String(p.status)] || String(p.status || "Not set")}. This compiled draft is a project documentation aid. It is not an EIA approval, environmental permit, lender no-objection, certificate or legal opinion. Screening category, applicable legislation, permit requirements, impact significance, IFC Performance Standard applicability and adequacy of mitigation must be confirmed by qualified specialists and the relevant authorities / financier.</p></section>
       <footer className="mt-8 pt-4 border-t text-[11px] text-neutral-400">{String(org.name || project.org.name)} · ESIA working document · Version {latest?.version ?? "Preview"}</footer>
