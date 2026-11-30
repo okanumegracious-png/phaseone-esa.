@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { requireSession } from "@/lib/session";
+import { PrintButton } from "@/components/PrintButton";
+import { ESIA_STAGES, ESIA_STATUS_LABEL } from "@/lib/esia";
+import { ESIAJsonView } from "@/components/ESIAJsonView";
+import { saveESIAReport } from "../../actions";
+
+export default async function ESIAReportPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { orgId } = await requireSession();
+  const project = await prisma.eSIAProject.findFirst({ where: { id, orgId }, include: { org: true } });
+  if (!project) notFound();
+  const latest = await prisma.eSIAReport.findFirst({ where: { projectId: id }, orderBy: { version: "desc" } });
+  const snapshot = (latest?.snapshot ?? {
+    project: {
+      title: project.title, proponent: project.proponent, sector: project.sector, assessmentType: project.assessmentType,
+      projectDescription: project.projectDescription, projectLocation: project.projectLocation, state: project.state,
+      lga: project.lga, coordinates: project.coordinates, projectPhase: project.projectPhase, projectCategory: project.projectCategory,
+      lender: project.lender, financingFramework: project.financingFramework, consultantLead: project.consultantLead,
+      stage: project.stage, status: project.status
+    },
+    organisation: { name: project.org.name },
+    baselineData: project.baselineData, stakeholderEngagement: project.stakeholderEngagement,
+    impactRegister: project.impactRegister, esmp: project.esmp,
+    regulatoryRegister: project.regulatoryRegister, ifcAssessment: project.ifcAssessment
+  }) as Record<string, unknown>;
+  const p = (snapshot.project || {}) as Record<string, unknown>;
+  const stage = ESIA_STAGES.find(([key]) => key === p.stage)?.[1] || String(p.stage || "Not set");
+  const org = (snapshot.organisation || {}) as Record<string, unknown>;
+  const sections: [string,string][] = [
+    ["baselineData","Environmental and social baseline"],
+    ["stakeholderEngagement","Stakeholder engagement and disclosure"],
+    ["impactRegister","Impact identification and evaluation"],
+    ["esmp","Environmental and social management plan"],
+    ["regulatoryRegister","Nigeria regulatory obligations and permits"],
+    ["ifcAssessment","Lender environmental and social standards assessment"]
+  ];
+  const date = latest?.createdAt ?? new Date();
+
+  return <div className="max-w-4xl mx-auto">
+    <div className="no-print flex flex-wrap items-center justify-between gap-3 mb-5"><div><Link href={"/esias/"+id} className="text-xs text-neutral-500 hover:text-neutral-900">← Project workspace</Link><h1 className="text-2xl font-semibold mt-2">ESIA report assembly</h1><p className="text-xs text-neutral-500 mt-1">{latest ? "Saved snapshot v"+latest.version+" · "+date.toLocaleString("en-GB") : "Live preview · no saved snapshot yet"}</p></div><div className="flex gap-2"><form action={saveESIAReport.bind(null,id)}><button className="rounded-lg bg-emerald-800 text-white px-3 py-2 text-sm">Save new version</button></form><PrintButton/></div></div>
+    <article className="bg-white border rounded-xl p-7 md:p-10 print-page">
+      <header className="min-h-[65vh] flex flex-col justify-between border-b pb-8 mb-8">
+        <div><p className="text-xs uppercase tracking-[0.2em] text-emerald-800 font-semibold">{String(p.assessmentType || "Environmental and Social Assessment")}</p><h2 className="text-3xl md:text-4xl font-semibold leading-tight mt-5">{String(p.title || project.title)}</h2><p className="text-lg text-neutral-600 mt-4">{String(p.projectLocation || project.projectLocation)}, {String(p.state || project.state)}</p></div>
+        <div className="grid sm:grid-cols-2 gap-4 text-sm border-t pt-5"><Meta label="Project proponent" value={p.proponent}/><Meta label="Sector" value={p.sector}/><Meta label="Prepared for" value={org.name}/><Meta label="Lender / DFI" value={p.lender}/><Meta label="Financing framework" value={p.financingFramework}/><Meta label="Assessment stage" value={stage}/><Meta label="Consultant lead" value={p.consultantLead}/><Meta label="Snapshot date" value={date.toLocaleDateString("en-GB")}/></div>
+        <p className="text-xs text-neutral-400 mt-8">WORKING DRAFT · SUBJECT TO TECHNICAL, CLIENT, REGULATORY AND LENDER REVIEW</p>
+      </header>
+      <section className="mb-8"><h3 className="text-xl font-semibold mb-3">1. Project description</h3><p className="text-sm leading-7 whitespace-pre-wrap">{String(p.projectDescription || "Project description not yet provided.")}</p><div className="grid sm:grid-cols-2 gap-4 mt-5 text-sm"><Meta label="Project phase" value={p.projectPhase}/><Meta label="FMEnv screening category" value={p.projectCategory}/><Meta label="State / LGA" value={String(p.state || "") + (p.lga ? " / " + String(p.lga) : "")}/><Meta label="Coordinates / corridor" value={p.coordinates}/></div></section>
+      {sections.map(([key,title],i)=><section key={key} className="mb-8 break-inside-avoid"><h3 className="text-xl font-semibold mb-3">{i+2}. {title}</h3><ESIAJsonView value={snapshot[key]}/></section>)}
+      <section className="border-t pt-5 mt-10"><h3 className="font-semibold mb-2">Assessment status and limitations</h3><p className="text-xs leading-6 text-neutral-600">Current internal workflow status: {ESIA_STATUS_LABEL[String(p.status)] || String(p.status || "Not set")}. This compiled draft is a project documentation aid. It is not an EIA approval, environmental permit, lender no-objection, certificate or legal opinion. Screening category, applicable legislation, permit requirements, impact significance, IFC Performance Standard applicability and adequacy of mitigation must be confirmed by qualified specialists and the relevant authorities / financier.</p></section>
+      <footer className="mt-8 pt-4 border-t text-[11px] text-neutral-400">{String(org.name || project.org.name)} · ESIA working document · Version {latest?.version ?? "Preview"}</footer>
+    </article>
+  </div>;
+}
+function Meta({label,value}:{label:string;value:unknown}) { return <div><p className="text-[10px] uppercase tracking-wide text-neutral-500">{label}</p><p className="font-medium mt-1 break-words">{value === null || value === undefined || value === "" ? "Not specified" : String(value)}</p></div>; }
