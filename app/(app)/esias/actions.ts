@@ -71,11 +71,41 @@ export async function updateESIAStage(projectId: string, formData: FormData) {
   const { orgId } = await requireSession();
   if (!(await getOwnedProject(projectId, orgId))) throw new Error("Project not found.");
   const stage = z.enum(["PROJECT_REGISTRATION","SCREENING","SCOPING","TOR_APPROVAL","BASELINE_STUDIES","IMPACT_ASSESSMENT","DRAFT_ESIA","PUBLIC_DISCLOSURE","FINAL_ESIA","APPROVAL","MONITORING"]).safeParse(formData.get("stage"));
-  const status = z.enum(["INTAKE","ACTIVE","TECHNICAL_REVIEW","CLIENT_REVIEW","SUBMITTED","APPROVED","CLOSED"]).safeParse(formData.get("status"));
+  const status = z.enum(["INTAKE","ACTIVE","TECHNICAL_REVIEW","CLIENT_REVIEW","SUBMITTED","DECISION_RECORDED","CLOSED"]).safeParse(formData.get("status"));
   if (!stage.success || !status.success) throw new Error("Choose a valid workflow stage and status.");
   await prisma.eSIAProject.update({ where: { id: projectId }, data: { stage: stage.data, status: status.data } });
   revalidatePath("/esias/" + projectId);
   revalidatePath("/esias");
+}
+
+export async function saveESIAApprovalDetails(projectId: string, formData: FormData) {
+  const { orgId } = await requireSession();
+  if (!(await getOwnedProject(projectId, orgId))) throw new Error("Project not found.");
+  const parsed = z.object({
+    authority: z.string().trim().max(180).optional(),
+    reference: z.string().trim().max(180).optional(),
+    date: z.string().optional(),
+    conditions: z.string().trim().max(10000).optional()
+  }).safeParse({
+    authority: String(formData.get("authority") || ""),
+    reference: String(formData.get("reference") || ""),
+    date: String(formData.get("date") || ""),
+    conditions: String(formData.get("conditions") || "")
+  });
+  if (!parsed.success) throw new Error("Check the regulatory decision details.");
+  const decisionDate = parsed.data.date ? new Date(parsed.data.date) : null;
+  if (decisionDate && Number.isNaN(decisionDate.getTime())) throw new Error("Enter a valid decision date.");
+  await prisma.eSIAProject.update({
+    where: { id: projectId },
+    data: {
+      approvalAuthority: parsed.data.authority || null,
+      approvalReference: parsed.data.reference || null,
+      approvalDate: decisionDate,
+      approvalConditions: parsed.data.conditions || null
+    }
+  });
+  revalidatePath("/esias/" + projectId);
+  revalidatePath("/esias/" + projectId + "/report");
 }
 
 export async function saveESIASection(projectId: string, section: ESIASection, formData: FormData) {
@@ -120,6 +150,8 @@ export async function saveESIAReport(projectId: string) {
       coordinates: project.coordinates, projectPhase: project.projectPhase,
       projectCategory: project.projectCategory, lender: project.lender,
       financingFramework: project.financingFramework, consultantLead: project.consultantLead,
+      approvalAuthority: project.approvalAuthority, approvalReference: project.approvalReference,
+      approvalDate: project.approvalDate, approvalConditions: project.approvalConditions,
       stage: project.stage, status: project.status
     },
     organisation: { name: project.org.name },
