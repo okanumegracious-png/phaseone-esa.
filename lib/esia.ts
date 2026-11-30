@@ -67,6 +67,6 @@ export const ESIA_STATUS_LABEL: Record<string, string> = {
   TECHNICAL_REVIEW: "Technical review",
   CLIENT_REVIEW: "Client review",
   SUBMITTED: "Submitted",
-  APPROVED: "Approved",
+  DECISION_RECORDED: "Decision recorded",
   CLOSED: "Closed"
 };
