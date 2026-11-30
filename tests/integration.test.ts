@@ -165,6 +165,13 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
         notes: "Private evidence integration test"
       }
     });
+    const ownESIADetailResponse = await fetch(baseUrl + "/esias/" + esiaProject.id, { headers: { cookie: sessionCookie } });
+    assert.equal(ownESIADetailResponse.status, 200, "project organisation should open its ESIA workbench");
+    const ownESIAReportResponse = await fetch(baseUrl + "/esias/" + esiaProject.id + "/report", { headers: { cookie: sessionCookie } });
+    assert.equal(ownESIAReportResponse.status, 200, "project organisation should render the ESIA report assembly");
+    const ownESIAReportHtml = await ownESIAReportResponse.text();
+    assert.match(ownESIAReportHtml, /ESIA report assembly/);
+
     const esiaReport = await prisma.eSIAReport.create({
       data: { projectId: esiaProject.id, createdById: userA.id, version: 1, snapshot: { projectId: esiaProject.id, ifcStandards: ["PS1", "PS2", "PS3", "PS4", "PS5", "PS6", "PS7", "PS8"] } }
     });
