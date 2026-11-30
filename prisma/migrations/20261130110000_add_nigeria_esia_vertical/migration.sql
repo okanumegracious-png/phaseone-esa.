@@ -52,6 +52,8 @@ CREATE TABLE "ESIAProject" (
   "esmp" JSONB,
   "regulatoryRegister" JSONB,
   "ifcAssessment" JSONB,
+  "reportNarrative" JSONB,
+  "remediationPlan" JSONB,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "ESIAProject_pkey" PRIMARY KEY ("id")
