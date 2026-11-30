@@ -3,14 +3,14 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { ESIA_DEFAULTS, ESIA_SECTIONS, ESIA_STAGES, ESIA_STATUS_LABEL } from "@/lib/esia";
-import { saveESIAApprovalDetails, saveESIAReport, saveESIASection, updateESIAStage } from "../actions";
+import { deleteESIAFile, saveESIAApprovalDetails, saveESIAReport, saveESIASection, updateESIAStage, uploadESIAFile } from "../actions";
 
 export default async function ESIAProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { orgId } = await requireSession();
   const project = await prisma.eSIAProject.findFirst({
     where: { id, orgId },
-    include: { reports: { orderBy: { version: "desc" }, take: 1 } }
+    include: { reports: { orderBy: { version: "desc" }, take: 1 }, files: { orderBy: { createdAt: "desc" } } }
   });
   if (!project) notFound();
 
@@ -48,6 +48,18 @@ export default async function ESIAProjectPage({ params }: { params: Promise<{ id
     </section>
 
     <section className="rounded-xl border bg-white p-5"><h2 className="font-semibold">Regulatory decision record</h2><p className="text-xs text-neutral-500 mt-1 mb-4">Capture the authority decision only when an official written decision or certificate has been received. This does not create or imply approval.</p><form action={saveESIAApprovalDetails.bind(null,id)} className="grid md:grid-cols-2 gap-3"><Field label="Issuing authority" name="authority" value={project.approvalAuthority || ""}/><Field label="Decision / certificate reference" name="reference" value={project.approvalReference || ""}/><Field label="Decision date" name="date" type="date" value={project.approvalDate ? project.approvalDate.toISOString().slice(0,10) : ""}/><label className="block md:col-span-2"><span className="block text-xs font-medium mb-1">Conditions and obligations</span><textarea name="conditions" rows={3} defaultValue={project.approvalConditions || ""} className="w-full border rounded-lg px-3 py-2 text-sm"/></label><div className="md:col-span-2 flex justify-end"><button className="rounded-lg border px-4 py-2 text-sm">Save decision record</button></div></form></section>
+
+    <section className="rounded-xl border bg-white p-5">
+      <div className="flex flex-wrap justify-between items-start gap-3 mb-4"><div><h2 className="font-semibold">Project evidence library</h2><p className="text-xs text-neutral-500 mt-1">Upload baseline reports, laboratory results, GIS maps, consultation records, permits and supporting studies to private organisation-scoped storage.</p></div><span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs">{project.files.length} files</span></div>
+      <form action={uploadESIAFile.bind(null,id)} className="grid md:grid-cols-[1fr_1fr_1.2fr_auto] gap-3 items-end border-b pb-5 mb-4">
+        <label className="block"><span className="block text-xs font-medium mb-1">Document category</span><select name="category" className="w-full border rounded-lg px-3 py-2 text-xs bg-white">{["Baseline survey","Laboratory result","GIS / mapping","Stakeholder consultation","Permit / approval","Project design","Biodiversity study","Social study","Health & safety","Land / livelihood","Other"].map(v=><option key={v}>{v}</option>)}</select></label>
+        <label className="block"><span className="block text-xs font-medium mb-1">File</span><input name="file" type="file" accept=".pdf,image/jpeg,image/png,image/webp,image/heic" required className="w-full text-xs"/></label>
+        <label className="block"><span className="block text-xs font-medium mb-1">Notes (optional)</span><input name="notes" maxLength={2000} className="w-full border rounded-lg px-3 py-2 text-xs" placeholder="Source, survey date, sample ID…"/></label>
+        <button className="rounded-lg bg-emerald-800 text-white px-4 py-2 text-xs font-medium">Upload evidence</button>
+      </form>
+      {project.files.length===0?<p className="text-sm text-neutral-400">No evidence documents uploaded yet.</p>:<div className="divide-y">{project.files.map(file=><div key={file.id} className="py-3 flex flex-wrap items-center justify-between gap-3"><div className="min-w-0"><a href={file.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-emerald-800 underline break-all">{file.fileName}</a><p className="text-xs text-neutral-500 mt-1">{file.category} · {(file.sizeBytes/1024/1024).toFixed(2)} MB · {file.createdAt.toLocaleDateString("en-GB")}{file.notes?" · "+file.notes:""}</p></div><form action={deleteESIAFile.bind(null,id,file.id)}><button className="text-xs text-red-600 hover:underline">Delete</button></form></div>)}</div>}
+      <p className="text-[11px] text-neutral-400 mt-3">PDF and image files up to 12 MB each. Files are private and require an authenticated member of this organisation to open.</p>
+    </section>
 
     <section><div className="flex flex-wrap justify-between items-end gap-2 mb-3"><div><h2 className="text-lg font-semibold">Technical workstreams</h2><p className="text-xs text-neutral-500 mt-1">Edit each register as the assessment progresses. Each section is saved independently.</p></div><p className="text-xs text-neutral-500">Last updated {project.updatedAt.toLocaleString("en-GB")}</p></div>
       <div className="grid gap-4">{ESIA_SECTIONS.map(section=><details key={section.key} className="group rounded-xl border bg-white" open={section.key==="regulatoryRegister" || section.key==="ifcAssessment"}>
