@@ -82,3 +82,27 @@ ALTER TABLE "ESIAReport" ADD CONSTRAINT "ESIAReport_projectId_fkey"
   FOREIGN KEY ("projectId") REFERENCES "ESIAProject"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "ESIAReport" ADD CONSTRAINT "ESIAReport_createdById_fkey"
   FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+
+CREATE TABLE "ESIAFile" (
+  "id" TEXT NOT NULL,
+  "projectId" TEXT NOT NULL,
+  "uploadedById" TEXT NOT NULL,
+  "fileName" TEXT NOT NULL,
+  "category" TEXT NOT NULL,
+  "mimeType" TEXT NOT NULL,
+  "sizeBytes" INTEGER NOT NULL,
+  "url" TEXT NOT NULL,
+  "notes" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "ESIAFile_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "ESIAFile_url_key" ON "ESIAFile"("url");
+CREATE INDEX "ESIAFile_projectId_createdAt_idx" ON "ESIAFile"("projectId", "createdAt");
+CREATE INDEX "ESIAFile_uploadedById_idx" ON "ESIAFile"("uploadedById");
+
+ALTER TABLE "ESIAFile" ADD CONSTRAINT "ESIAFile_projectId_fkey"
+  FOREIGN KEY ("projectId") REFERENCES "ESIAProject"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ESIAFile" ADD CONSTRAINT "ESIAFile_uploadedById_fkey"
+  FOREIGN KEY ("uploadedById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
