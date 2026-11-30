@@ -201,6 +201,8 @@ model ESIAProject {
   esmp Json?
   regulatoryRegister Json?
   ifcAssessment Json?
+  reportNarrative Json?
+  remediationPlan Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   reports ESIAReport[]
