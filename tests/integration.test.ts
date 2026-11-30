@@ -23,6 +23,8 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
   let userAId: string | null = null;
   let userBId: string | null = null;
   let siteAId: string | null = null;
+  let esiaProjectId: string | null = null;
+  let esiaUploadUrl: string | null = null;
   let nextServer: ChildProcess | null = null;
 
   try {
@@ -70,6 +72,9 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     }
     assert.equal(ready, true, "Next.js application should start for HTTP authentication tests");
 
+    const unauthenticatedESIA = await fetch(baseUrl + "/esias", { redirect: "manual" });
+    assert.ok([302, 307].includes(unauthenticatedESIA.status), "Nigeria ESIA workspace should require authentication");
+    assert.match(unauthenticatedESIA.headers.get("location") || "", /\\/login/);
     const unauthenticated = await fetch(baseUrl + "/sites", { redirect: "manual" });
     assert.ok([302, 307].includes(unauthenticated.status), "protected sites route should redirect unauthenticated visitors");
     assert.match(unauthenticated.headers.get("location") || "", /\/login/);
@@ -107,6 +112,8 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
 
     const authenticated = await fetch(baseUrl + "/sites", { headers: { cookie: sessionCookie } });
     assert.equal(authenticated.status, 200, "authenticated user should access the protected sites workspace");
+    const authenticatedESIA = await fetch(baseUrl + "/esias", { headers: { cookie: sessionCookie } });
+    assert.equal(authenticatedESIA.status, 200, "authenticated user should access the Nigeria ESIA workspace");
 
 
 
@@ -125,6 +132,44 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     });
     siteAId = site.id;
     assert.ok(site.recon, "site intake should create reconnaissance record");
+
+    const esiaProject = await prisma.eSIAProject.create({
+      data: {
+        orgId: orgA.id,
+        createdById: userA.id,
+        title: "TEST Nigeria ESIA " + suffix,
+        proponent: "Integration Test Proponent",
+        sector: "Infrastructure",
+        assessmentType: "ESIA",
+        projectDescription: "Test transmission infrastructure project for ESIA integration coverage.",
+        projectLocation: "Test project corridor",
+        state: "Rivers",
+        lga: "Obio/Akpor",
+        financingFramework: "IFC Performance Standards (2012)",
+        baselineData: { physicalEnvironment: { airQuality: "sample baseline" } },
+        impactRegister: [{ activity: "Construction", receptor: "Surface water", significance: "Medium" }],
+        ifcAssessment: [{ standard: "PS1", applicability: "To be assessed" }]
+      }
+    });
+    esiaProjectId = esiaProject.id;
+    esiaUploadUrl = await saveUpload(upload, orgA.id, esiaProject.id, "documents");
+    const esiaFile = await prisma.eSIAFile.create({
+      data: {
+        projectId: esiaProject.id,
+        uploadedById: userA.id,
+        fileName: "TEST baseline evidence.png",
+        category: "Baseline survey",
+        mimeType: "image/png",
+        sizeBytes: 8,
+        url: esiaUploadUrl,
+        notes: "Private evidence integration test"
+      }
+    });
+    const esiaReport = await prisma.eSIAReport.create({
+      data: { projectId: esiaProject.id, createdById: userA.id, version: 1, snapshot: { projectId: esiaProject.id, ifcStandards: ["PS1", "PS2", "PS3", "PS4", "PS5", "PS6", "PS7", "PS8"] } }
+    });
+    assert.equal((esiaReport.snapshot as { projectId: string }).projectId, esiaProject.id);
+    assert.equal(esiaFile.projectId, esiaProject.id);
 
     const csrfBResponse = await fetch(baseUrl + "/api/auth/csrf");
     const csrfB = await csrfBResponse.json() as { csrfToken: string };
@@ -146,6 +191,18 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     });
     const sessionCookieB = (loginBResponse.headers.get("set-cookie") || "").match(/(?:__Secure-)?authjs\.session-token=[^;,]+/)?.[0];
     assert.ok(sessionCookieB, "second organisation user should receive an independent session cookie");
+    const foreignESIAResponse = await fetch(baseUrl + "/esias/" + esiaProject.id, { headers: { cookie: sessionCookieB } });
+    assert.equal(foreignESIAResponse.status, 404, "a different organisation must not open another organisation’s ESIA project");
+    const orgBESIAResponse = await fetch(baseUrl + "/esias", { headers: { cookie: sessionCookieB } });
+    const orgBESIAHtml = await orgBESIAResponse.text();
+    assert.equal(orgBESIAHtml.includes(esiaProject.title), false, "ESIA project listings must be organisation-scoped");
+    const ownESIAFile = await fetch(baseUrl + esiaUploadUrl, { headers: { cookie: sessionCookie } });
+    assert.equal(ownESIAFile.status, 200, "project organisation should retrieve private ESIA evidence");
+    assert.deepEqual(Buffer.from(await ownESIAFile.arrayBuffer()), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const foreignESIAFile = await fetch(baseUrl + esiaUploadUrl, { headers: { cookie: sessionCookieB } });
+    assert.equal(foreignESIAFile.status, 404, "another organisation must not retrieve ESIA evidence");
+    const anonymousESIAFile = await fetch(baseUrl + esiaUploadUrl);
+    assert.equal(anonymousESIAFile.status, 404, "anonymous visitors must not retrieve ESIA evidence");
     const foreignSiteResponse = await fetch(baseUrl + "/sites/" + site.id, { headers: { cookie: sessionCookieB } });
     assert.equal(foreignSiteResponse.status, 404, "a different organisation must not open another organisation's site");
     const orgBSitesResponse = await fetch(baseUrl + "/sites", { headers: { cookie: sessionCookieB } });
@@ -218,10 +275,12 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
     assert.equal(counts?.findings.length, 1);
     assert.ok(counts?.questionnaire);
     assert.equal(counts?.reports.length, 1);
-    console.log("PASS: Auth.js HTTP sign-in for two organisations, CSRF, session cookies, protected route, cross-organisation route isolation, credential authorization, site + recon, private object storage round-trip + organisation-scoped file retrieval + photo metadata, record, finding/photo relation, questionnaire and report snapshot.");
+    console.log("PASS: Auth.js HTTP sign-in for two organisations, protected Phase I and Nigeria ESIA workspaces, cross-organisation project isolation, credentials, Phase I site + recon, private photo and ESIA evidence storage, organisation-scoped file retrieval, finding/photo relation, questionnaire, Phase I report and versioned ESIA report snapshots.");
   } finally {
     if (nextServer && nextServer.exitCode === null) nextServer.kill("SIGTERM");
     if (siteAId) await prisma.site.deleteMany({ where: { id: siteAId } });
+    if (esiaProjectId) await prisma.eSIAProject.deleteMany({ where: { id: esiaProjectId } });
+    if (esiaUploadUrl) await deleteStoredUpload(esiaUploadUrl).catch(() => undefined);
     if (userAId || userBId) await prisma.user.deleteMany({ where: { id: { in: [userAId, userBId].filter(Boolean) as string[] } } });
     if (orgAId || orgBId) await prisma.org.deleteMany({ where: { id: { in: [orgAId, orgBId].filter(Boolean) as string[] } } });
     if (uploadUrl) await deleteStoredUpload(uploadUrl).catch(() => undefined);
