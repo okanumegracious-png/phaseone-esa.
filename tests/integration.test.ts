@@ -74,7 +74,7 @@ test("PhaseOne core data workflows persist and remain organisation-scoped", asyn
 
     const unauthenticatedESIA = await fetch(baseUrl + "/esias", { redirect: "manual" });
     assert.ok([302, 307].includes(unauthenticatedESIA.status), "Nigeria ESIA workspace should require authentication");
-    assert.match(unauthenticatedESIA.headers.get("location") || "", /\\/login/);
+    assert.match(unauthenticatedESIA.headers.get("location") || "", /\/login/);
     const unauthenticated = await fetch(baseUrl + "/sites", { redirect: "manual" });
     assert.ok([302, 307].includes(unauthenticated.status), "protected sites route should redirect unauthenticated visitors");
     assert.match(unauthenticated.headers.get("location") || "", /\/login/);
