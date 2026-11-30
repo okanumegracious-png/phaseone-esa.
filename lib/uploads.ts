@@ -116,11 +116,11 @@ function detectFileType(bytes: Buffer): string | null {
 function isSafeStorageKey(key: string) {
   const parts = key.split("/");
   if (parts.length !== 4 || parts.some((part) => !part || part === "." || part === ".." || part.includes("\\") || part.includes("\0"))) return false;
-  if (!parts[0] || !parts[1] || !["photos", "records"].includes(parts[2])) return false;
+  if (!parts[0] || !parts[1] || !["photos", "records", "documents"].includes(parts[2])) return false;
   return /^[0-9a-f-]{36}\.(jpg|png|webp|heic|pdf)$/.test(parts[3]);
 }
 
-export async function saveUpload(file: File, orgId: string, siteId: string, kind: "photos" | "records") {
+export async function saveUpload(file: File, orgId: string, siteId: string, kind: "photos" | "records" | "documents") {
   const extension = EXTENSIONS[file.type];
   if (!extension) throw new Error("Unsupported file type");
   if (!file.size) throw new Error("The selected file is empty");
