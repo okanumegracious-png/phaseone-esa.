@@ -16,7 +16,7 @@ export default function PhaseOneHero({
       aria-labelledby="phaseone-hero-title"
       className={`relative isolate flex min-h-[470px] w-full items-center overflow-hidden bg-[#f4f3ec] px-6 py-16 sm:px-10 md:min-h-[540px] lg:px-16 ${className}`}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div className="absolute -right-36 -top-48 h-[520px] w-[520px] rounded-full bg-[#dce5d7] opacity-75 blur-3xl" />
         <div className="absolute -bottom-72 left-[15%] h-[560px] w-[760px] rounded-full bg-[#e7e6d9] opacity-80 blur-3xl" />
         <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#e8e9df]/80 to-transparent" />
@@ -24,7 +24,7 @@ export default function PhaseOneHero({
         <div className="absolute bottom-0 left-[-12%] h-24 w-[68%] rounded-t-[100%] bg-[#e4e6da]/80" />
       </div>
 
-      <div className="mx-auto w-full max-w-7xl">
+      <div className="relative z-10 mx-auto w-full max-w-7xl">
         <div className="max-w-3xl">
           <p className="mb-6 text-xs font-semibold uppercase tracking-[0.18em] text-[#64745f]">
             PhaseOne · Environmental assessment workspace
@@ -56,7 +56,7 @@ export default function PhaseOneHero({
           </div>
         </div>
       </div>
-      <p aria-hidden="true" className="pointer-events-none absolute bottom-7 right-8 hidden text-[10px] font-medium tracking-[0.16em] text-[#879282] md:block">
+      <p aria-hidden="true" className="pointer-events-none absolute bottom-7 right-8 z-10 hidden text-[10px] font-medium tracking-[0.16em] text-[#879282] md:block">
         EVIDENCE · ASSESSMENT · REPORTING
       </p>
     </section>
