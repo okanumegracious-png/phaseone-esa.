@@ -47,6 +47,8 @@ CREATE TABLE "EvidenceCitation" (
   "claim" TEXT NOT NULL,
   "excerpt" TEXT,
   "verificationStatus" TEXT NOT NULL DEFAULT 'UNVERIFIED',
+  "verifiedById" TEXT,
+  "verifiedAt" TIMESTAMP(3),
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "EvidenceCitation_pkey" PRIMARY KEY ("id")
@@ -73,3 +75,5 @@ ALTER TABLE "EvidenceCitation" ADD CONSTRAINT "EvidenceCitation_orgId_fkey" FORE
 ALTER TABLE "EvidenceCitation" ADD CONSTRAINT "EvidenceCitation_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "EvidenceCitation" ADD CONSTRAINT "EvidenceCitation_siteId_fkey" FOREIGN KEY ("siteId") REFERENCES "Site"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "EvidenceCitation" ADD CONSTRAINT "EvidenceCitation_esiaProjectId_fkey" FOREIGN KEY ("esiaProjectId") REFERENCES "ESIAProject"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "EvidenceCitation" ADD CONSTRAINT "EvidenceCitation_verifiedById_fkey" FOREIGN KEY ("verifiedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
