@@ -248,12 +248,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-label="Compliance standards" className="border-y border-slate-100 bg-white">
-        <div className="mx-auto max-w-7xl px-6 py-8 sm:px-10 lg:px-16">
-          <p className="text-center text-sm font-semibold leading-7 text-slate-700">Built for compliance with ASTM E1527-21, IFC Performance Standards, and FMEnv/NESREA regulations.</p>
-        </div>
-      </section>
-
       <section id="walkthrough" className="bg-[#203629] text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-16">
           <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">See PhaseOne in action</p><h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Explore a more organised assessment workflow.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-white/75">Create an organisation workspace or speak with us about onboarding, enterprise requirements and a guided walkthrough.</p></div>
