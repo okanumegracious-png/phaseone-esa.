@@ -9,6 +9,14 @@ const steps = [
   { number: "05", title: "Prepare, review and finalise reports", body: "Compile the assessment outputs, review the findings for completeness, resolve outstanding items and prepare the report for the appropriate technical review and approval. Export or print the final report where the workflow supports it." },
 ];
 
+function ArrowIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="ml-2 h-4 w-4" fill="none">
+      <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function WelcomePage() {
   return <div className="space-y-10">
     <PhaseOneHero variant="onboarding" />
@@ -41,13 +49,13 @@ export default function WelcomePage() {
           <div className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">Workspace 01</div>
           <h3 className="mt-2 text-lg font-semibold text-neutral-950">Nigeria EIA / ESIA</h3>
           <p className="mt-2 min-h-20 text-sm leading-6 text-neutral-600">For environmental and social impact assessment assignments in Nigeria, including project intake, baseline studies, stakeholder engagement, impact assessment, ESMP development and regulatory tracking.</p>
-          <Link href="/esias" className="mt-5 inline-flex min-h-12 w-full items-center justify-center bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">Open Nigeria EIA workspace <span aria-hidden="true" className="ml-2">→</span></Link>
+          <Link href="/esias" className="mt-5 inline-flex min-h-12 w-full items-center justify-center bg-emerald-800 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">Open Nigeria EIA workspace <ArrowIcon /></Link>
         </div>
         <div className="bg-neutral-50 p-5">
           <div className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-600">Workspace 02</div>
           <h3 className="mt-2 text-lg font-semibold text-neutral-950">Phase I ESA</h3>
           <p className="mt-2 min-h-20 text-sm leading-6 text-neutral-600">For property and site due-diligence assignments, including site intake, historical and environmental records, reconnaissance, photographs, findings and Phase I ESA report preparation.</p>
-          <Link href="/sites" className="mt-5 inline-flex min-h-12 w-full items-center justify-center bg-neutral-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2">Open Phase I ESA workspace <span aria-hidden="true" className="ml-2">→</span></Link>
+          <Link href="/sites" className="mt-5 inline-flex min-h-12 w-full items-center justify-center bg-neutral-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2">Open Phase I ESA workspace <ArrowIcon /></Link>
         </div>
       </div>
     </section>
