@@ -26,7 +26,7 @@ export default async function AssessmentSourcesPage({ params }: { params: Promis
       ]
     : [
         ...((assessment as any).files.map((x: any) => ({ id:x.id, type:"ESIA_FILE", label:"File: "+x.fileName+" · "+x.category, url:x.url }))),
-        ...esiaSections.map(key => ({ id:key, type:"ESIA_SECTION", label:"Project workstream: "+key }))
+        ...esiaSections.map(key => ({ id:key, type:"ESIA_SECTION", label:"Project workstream: "+key, url:null }))
       ];
   const citationAction = addEvidenceCitation.bind(null, kind, id);
   return <div className="max-w-5xl mx-auto space-y-7">
