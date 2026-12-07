@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
-import { addEvidenceCitation, updateCitationStatus, attachKnowledgeReference, detachKnowledgeReference } from "./actions";
+import { addEvidenceCitation, updateCitationStatus, attachKnowledgeReferenceFromForm, detachKnowledgeReference } from "./actions";
 
 const esiaSections = ["reportNarrative","remediationPlan","baselineData","stakeholderEngagement","impactRegister","esmp","regulatoryRegister","ifcAssessment"];
 export default async function AssessmentSourcesPage({ params }: { params: Promise<{ kind: string; id: string }> }) {
@@ -35,7 +35,7 @@ export default async function AssessmentSourcesPage({ params }: { params: Promis
       <h2 className="font-semibold">Add a source citation</h2>
       <form action={citationAction} className="grid gap-3 mt-4">
         <label className="text-sm">Report claim or statement<textarea name="claim" required minLength={5} maxLength={3000} rows={3} placeholder="Enter the exact statement that needs supporting evidence." className="block w-full border rounded px-3 py-2 mt-1"/></label>
-        <label className="text-sm">Supporting source<select name="sourceId" required className="block w-full border rounded px-3 py-2 mt-1 bg-white"><option value="">Choose a source</option>{sources.map(s=><option key={s.type+":"+s.id} value={s.id} data-source-type={s.type}>{s.label}</option>)}</select></label>
+        <label className="text-sm">Supporting source<select name="sourceId" required className="block w-full border rounded px-3 py-2 mt-1 bg-white"><option value="">Choose a source</option>{sources.map(s=><option key={s.type+":"+s.id} value={s.type+"::"+s.id}>{s.label}</option>)}</select></label>
         <label className="text-sm">Relevant excerpt or page reference<textarea name="excerpt" maxLength={3000} rows={2} placeholder="Optional: page number, paragraph or exact excerpt." className="block w-full border rounded px-3 py-2 mt-1"/></label>
         <p className="text-xs text-neutral-500">The source type is assigned by the assessment. The selected source is checked against this project before saving.</p>
         <button className="bg-neutral-900 text-white rounded px-4 py-2 text-sm w-fit">Save citation</button>
@@ -48,7 +48,7 @@ export default async function AssessmentSourcesPage({ params }: { params: Promis
     </section>
     <section className="bg-white border rounded-xl p-5">
       <div className="flex flex-wrap justify-between gap-3"><div><h2 className="font-semibold">Selected knowledge references ({references.length})</h2><p className="text-xs text-neutral-500 mt-1">Choose materials from your organisation library for this assessment.</p></div><Link href="/library" className="text-sm text-emerald-800 underline">Manage library</Link></div>
-      <form action={async (formData: FormData) => { "use server"; const { documentId } = { documentId: String(formData.get("documentId") || "") }; await attachKnowledgeReference(kind,id,documentId); }} className="flex flex-wrap gap-2 mt-4"><select name="documentId" required className="border rounded px-3 py-2 text-sm bg-white flex-1"><option value="">Select an organisation reference</option>{documents.map(d=><option key={d.id} value={d.id}>{d.fileName} · {d.category}</option>)}</select><button className="bg-neutral-900 text-white rounded px-4 py-2 text-sm">Attach</button></form>
+      <form action={attachKnowledgeReferenceFromForm.bind(null,kind,id)} className="flex flex-wrap gap-2 mt-4"><select name="documentId" required className="border rounded px-3 py-2 text-sm bg-white flex-1"><option value="">Select an organisation reference</option>{documents.map(d=><option key={d.id} value={d.id}>{d.fileName} · {d.category}</option>)}</select><button className="bg-neutral-900 text-white rounded px-4 py-2 text-sm">Attach</button></form>
       {references.length>0 && <div className="divide-y mt-3">{references.map(ref=><div key={ref.id} className="py-3 flex justify-between gap-3"><div><a href={ref.document.url} target="_blank" rel="noreferrer" className="text-sm text-emerald-800 underline">{ref.document.fileName}</a><p className="text-xs text-neutral-500">{ref.document.category} · selected {ref.selectedAt.toLocaleDateString("en-GB")}</p></div><form action={detachKnowledgeReference.bind(null,ref.id,kind,id)}><button className="text-xs text-red-700">Remove</button></form></div>)}</div>}
     </section>
   </div>;
