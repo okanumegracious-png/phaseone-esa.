@@ -1,0 +1,58 @@
+name: Evidence workflow integration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/(app)/assessments/**"
+      - "app/(app)/library/**"
+      - "app/(app)/templates/**"
+      - "app/api/files/**"
+      - "lib/uploads.ts"
+      - "prisma/**"
+      - "tests/evidence-workflows.test.ts"
+      - ".github/workflows/evidence-workflows.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/(app)/assessments/**"
+      - "app/(app)/library/**"
+      - "app/(app)/templates/**"
+      - "app/api/files/**"
+      - "lib/uploads.ts"
+      - "prisma/**"
+      - "tests/evidence-workflows.test.ts"
+      - ".github/workflows/evidence-workflows.yml"
+
+jobs:
+  evidence-workflows:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: phaseone
+          POSTGRES_PASSWORD: phaseone
+          POSTGRES_DB: phaseone
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U phaseone -d phaseone"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://phaseone:phaseone@localhost:5432/phaseone?schema=public
+      AUTH_SECRET: phaseone-ci-only-secret-not-for-production-123456
+      AUTH_TRUST_HOST: "true"
+      NEXTAUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npx tsx --test tests/evidence-workflows.test.ts
+      - run: npm run build

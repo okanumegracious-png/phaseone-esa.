@@ -39,6 +39,9 @@ model Org {
   users User[]
   sites Site[]
   esiaProjects ESIAProject[]
+  knowledgeDocuments KnowledgeDocument[]
+  reportTemplates ReportTemplate[]
+  citations EvidenceCitation[]
 }
 model User {
   id String @id @default(cuid())
@@ -54,6 +57,10 @@ model User {
   createdESIAProjects ESIAProject[] @relation("ESIAProjectCreator")
   esiaReports ESIAReport[] @relation("ESIAReportCreator")
   esiaFiles ESIAFile[] @relation("ESIAFileUploader")
+  knowledgeUploads KnowledgeDocument[] @relation("KnowledgeUploader")
+  createdTemplates ReportTemplate[] @relation("TemplateCreator")
+  createdCitations EvidenceCitation[] @relation("CitationCreator")
+  verifiedCitations EvidenceCitation[] @relation("CitationVerifier")
 }
 model Site {
   id String @id @default(cuid())
@@ -75,6 +82,8 @@ model Site {
   findings Finding[]
   questionnaire Questionnaire?
   reports Report[]
+  citations EvidenceCitation[]
+  knowledgeReferences KnowledgeReference[]
 }
 model Recon {
   id String @id @default(cuid())
@@ -207,6 +216,8 @@ model ESIAProject {
   updatedAt DateTime @updatedAt
   reports ESIAReport[]
   files ESIAFile[]
+  citations EvidenceCitation[]
+  knowledgeReferences KnowledgeReference[]
   @@index([orgId, createdAt])
   @@index([createdById])
   @@index([stage, status])
@@ -242,4 +253,83 @@ model ESIAFile {
   createdAt DateTime @default(now())
   @@index([projectId, createdAt])
   @@index([uploadedById])
+}
+
+
+model KnowledgeDocument {
+  id String @id @default(cuid())
+  orgId String
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  uploadedById String
+  uploadedBy User @relation("KnowledgeUploader", fields: [uploadedById], references: [id])
+  fileName String
+  category String
+  mimeType String
+  sizeBytes Int
+  url String @unique
+  description String?
+  tags String[] @default([])
+  createdAt DateTime @default(now())
+  references KnowledgeReference[]
+  @@index([orgId, category, createdAt])
+}
+
+model KnowledgeReference {
+  id String @id @default(cuid())
+  documentId String
+  document KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  siteId String?
+  site Site? @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  esiaProjectId String?
+  esiaProject ESIAProject? @relation(fields: [esiaProjectId], references: [id], onDelete: Cascade)
+  selectedById String
+  selectedAt DateTime @default(now())
+  @@unique([documentId, siteId])
+  @@unique([documentId, esiaProjectId])
+  @@index([siteId])
+  @@index([esiaProjectId])
+}
+
+model ReportTemplate {
+  id String @id @default(cuid())
+  orgId String
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("TemplateCreator", fields: [createdById], references: [id])
+  name String
+  description String?
+  logoUrl String?
+  headerText String?
+  footerText String?
+  sectionOrder Json?
+  isDefault Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([orgId, name])
+  @@index([orgId, isDefault])
+}
+
+model EvidenceCitation {
+  id String @id @default(cuid())
+  orgId String
+  org Org @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy User @relation("CitationCreator", fields: [createdById], references: [id])
+  siteId String?
+  site Site? @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  esiaProjectId String?
+  esiaProject ESIAProject? @relation(fields: [esiaProjectId], references: [id], onDelete: Cascade)
+  sourceType String
+  sourceId String
+  claim String
+  excerpt String?
+  verificationStatus String @default("UNVERIFIED")
+  verifiedById String?
+  verifiedBy User? @relation("CitationVerifier", fields: [verifiedById], references: [id])
+  verifiedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([orgId, siteId, createdAt])
+  @@index([orgId, esiaProjectId, createdAt])
+  @@index([sourceType, sourceId])
 }

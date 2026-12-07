@@ -20,12 +20,9 @@ export default function AppHeader() {
             >
               Nigeria ESIA
             </Link>
-            <Link
-              href="/sites"
-              className="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-neutral-300 bg-white px-3 py-2 font-medium text-neutral-600 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-400 hover:bg-neutral-50 hover:text-neutral-950 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2"
-            >
-              Phase I ESA
-            </Link>
+            <Link href="/sites" className="text-neutral-600 hover:text-neutral-950">Phase I ESA</Link>
+            <Link href="/library" className="text-neutral-600 hover:text-neutral-950">Knowledge</Link>
+            <Link href="/templates" className="text-neutral-600 hover:text-neutral-950">Templates</Link>
           </>}
         </nav>
         <form action={async () => { await signOut({ callbackUrl: "/login" }); }}>

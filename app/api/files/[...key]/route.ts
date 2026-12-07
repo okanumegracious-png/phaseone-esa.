@@ -19,12 +19,13 @@ export async function GET(
     const key = segments.join("/");
     const url = buildPrivateFileUrl(key);
 
-    const [photo, record, esiaFile] = await Promise.all([
+    const [photo, record, esiaFile, knowledgeDocument] = await Promise.all([
       prisma.photo.findFirst({ where: { url, site: { orgId } }, select: { id: true } }),
       prisma.record.findFirst({ where: { url, site: { orgId } }, select: { id: true } }),
       prisma.eSIAFile.findFirst({ where: { url, project: { orgId } }, select: { id: true } }),
+      prisma.knowledgeDocument.findFirst({ where: { url, orgId }, select: { id: true } }),
     ]);
-    if (!photo && !record && !esiaFile) return new NextResponse("Not found", { status: 404 });
+    if (!photo && !record && !esiaFile && !knowledgeDocument) return new NextResponse("Not found", { status: 404 });
 
     const file = await readStoredUpload(key);
     return new NextResponse(new Uint8Array(file.body), {
