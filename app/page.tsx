@@ -148,6 +148,82 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section id="faq" aria-labelledby="faq-title" className="bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#55715b]">Frequently asked questions</p>
+            <h2 id="faq-title" className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Clear answers before you bring your work into PhaseOne.</h2>
+            <p className="mt-5 text-base leading-7 text-slate-600">A few practical questions about professional control, templates, evidence and the way your organisation's workspace is handled.</p>
+          </div>
+
+          <div className="mt-10 divide-y divide-slate-200 border-y border-slate-200">
+            <details className="group py-5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
+                Does AI replace my professional judgment?
+                <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
+              </summary>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">No. PhaseOne is built to support environmental professionals, not replace them. Where AI-assisted drafting is enabled, it helps prepare draft material from assessment information. A qualified consultant remains responsible for checking the evidence, editing the findings and approving or signing the report. AI does not make regulatory decisions or sign off an assessment.</p>
+            </details>
+
+            <details className="group py-5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
+                Can I use my firm's existing report template?
+                <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
+              </summary>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">You can configure your organisation's report logo, header and footer, and set a default report format for the current browser-printable reports. You can print or save those reports as PDF. Directly merging a firm's existing DOCX file and automatically matching its styles is not available yet, so we won't describe that as a live Word-export feature.</p>
+            </details>
+
+            <details className="group py-5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
+                How is our project data secured?
+                <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
+              </summary>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">PhaseOne uses authenticated access and organisation-scoped records, so workspace data is separated by organisation. Uploaded files are kept in private object storage and accessed through the application; storage credentials remain server-side and storage connections require HTTPS. We do not currently claim independent security certification, a specific at-rest encryption standard or a guaranteed data-residency region. Ask us for a security review if your firm has specific procurement or client requirements.</p>
+            </details>
+
+            <details className="group py-5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
+                Does PhaseOne support both Phase I ESA and Nigeria EIA / ESIA?
+                <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
+              </summary>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">Yes. PhaseOne has separate workspaces for Phase I Environmental Site Assessments and Nigeria EIA / ESIA assignments. Each workflow has its own project records and assessment stages, while using the same organisation workspace.</p>
+            </details>
+
+            <details className="group py-5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
+                Can our team reuse previous reports and baseline studies?
+                <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
+              </summary>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">Yes. Your organisation can maintain a private knowledge library, organise reference documents with categories and tags, and select relevant documents for an individual assessment. Reused material should still be checked for its location, date, scope and suitability before it is relied on in a new report.</p>
+            </details>
+
+            <details className="group py-5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
+                Are report citations generated and verified automatically?
+                <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
+              </summary>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">The current evidence register lets consultants link a report claim to a source record and track whether that citation is unverified, verified or rejected, including who verified it and when. Automatic AI-generated citation discovery is not yet live. A reviewer must check that every cited source actually supports the statement.</p>
+            </details>
+
+            <details className="group py-5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
+                Does PhaseOne replace statutory, lender or senior technical approval?
+                <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
+              </summary>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">No. PhaseOne helps teams organise evidence, manage assessment work and prepare report material. It does not grant permits, issue regulatory decisions or replace review by the competent authority, lender, client or appropriately qualified environmental professional.</p>
+            </details>
+
+            <details className="group py-5">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
+                Can we manage several assessments at the same time?
+                <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
+              </summary>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">Yes. Your organisation can create and maintain multiple site records and ESIA projects in its workspace. Each assessment keeps its own project information, evidence, citations and report records, rather than combining unrelated assignments into one file.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
       <section aria-label="Compliance standards" className="border-y border-slate-100 bg-white">
         <div className="mx-auto max-w-7xl px-6 py-8 sm:px-10 lg:px-16">
           <p className="text-center text-sm font-semibold leading-7 text-slate-700">Built for compliance with ASTM E1527-21, IFC Performance Standards, and FMEnv/NESREA regulations.</p>

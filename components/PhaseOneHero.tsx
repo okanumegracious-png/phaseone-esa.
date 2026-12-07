@@ -32,7 +32,7 @@ export default function PhaseOneHero({
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.42)_34%,rgba(0,0,0,0.18)_65%,rgba(0,0,0,0.55)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.86)_0%,rgba(0,0,0,0.62)_28%,rgba(0,0,0,0.24)_62%,rgba(0,0,0,0.58)_100%)]"
       />
       <div
         aria-hidden="true"
@@ -43,14 +43,14 @@ export default function PhaseOneHero({
         <div className="max-w-3xl text-white">
           <p
             className="mb-7 text-xs font-semibold uppercase tracking-[0.18em] text-white/90 sm:text-sm"
-            style={{ textShadow: "0 2px 12px rgba(0,0,0,0.95), 0 1px 3px rgba(0,0,0,0.9)" }}
+            style={{ textShadow: "0 4px 20px rgba(0,0,0,1), 0 2px 5px rgba(0,0,0,1)" }}
           >
             PhaseOne · Environmental assessment workspace
           </p>
           <h1
             id="phaseone-hero-title"
             className="max-w-3xl text-4xl font-semibold leading-[1.06] tracking-[-0.04em] sm:text-5xl lg:text-7xl"
-            style={{ textShadow: "0 3px 18px rgba(0,0,0,0.95), 0 1px 4px rgba(0,0,0,0.95)" }}
+            style={{ textShadow: "0 5px 24px rgba(0,0,0,1), 0 2px 6px rgba(0,0,0,1)" }}
           >
             {isOnboarding
               ? "A clearer way to manage environmental assessments."
@@ -58,7 +58,7 @@ export default function PhaseOneHero({
           </h1>
           <p
             className="mt-7 max-w-2xl text-base leading-7 text-white/95 sm:text-lg sm:leading-8"
-            style={{ textShadow: "0 2px 14px rgba(0,0,0,0.95), 0 1px 3px rgba(0,0,0,0.9)" }}
+            style={{ textShadow: "0 4px 20px rgba(0,0,0,1), 0 2px 5px rgba(0,0,0,1)" }}
           >
             {isOnboarding
               ? "Your workspace brings project records, field evidence and reporting into one organised process, from first review to final delivery."

@@ -19,7 +19,7 @@ function ArrowIcon() {
 
 export default function WelcomePage() {
   return <div className="space-y-10">
-    <PhaseOneHero variant="onboarding" />
+    <PhaseOneHero variant="onboarding" className="!relative !left-1/2 !-mt-8 !w-screen !max-w-none !-translate-x-1/2" />
 
     <section className="space-y-5">
       <div>
