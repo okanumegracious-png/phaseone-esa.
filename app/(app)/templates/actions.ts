@@ -21,8 +21,10 @@ export async function saveReportTemplate(formData: FormData) {
   const footerText = String(formData.get("footerText") || "").trim().slice(0, 500) || null;
   const sectionOrder = String(formData.get("sectionOrder") || "").split(",").map(v => v.trim()).filter((v): v is typeof SECTIONS[number] => (SECTIONS as readonly string[]).includes(v));
   const isDefault = formData.get("isDefault") === "on";
-  if (isDefault) await prisma.reportTemplate.updateMany({ where: { orgId }, data: { isDefault: false } });
-  await prisma.reportTemplate.create({ data: { orgId, createdById: userId, name, description, logoUrl, headerText, footerText, sectionOrder, isDefault } });
+  await prisma.$transaction(async (tx) => {
+    if (isDefault) await tx.reportTemplate.updateMany({ where: { orgId }, data: { isDefault: false } });
+    await tx.reportTemplate.create({ data: { orgId, createdById: userId, name, description, logoUrl, headerText, footerText, sectionOrder, isDefault } });
+  });
   revalidatePath("/templates");
   revalidatePath("/sites");
   revalidatePath("/esias");
