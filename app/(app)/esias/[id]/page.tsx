@@ -25,13 +25,21 @@ export default async function ESIAProjectPage({ params }: { params: Promise<{ id
     regulatoryRegister: project.regulatoryRegister ?? ESIA_DEFAULTS.regulatoryRegister,
     ifcAssessment: project.ifcAssessment ?? ESIA_DEFAULTS.ifcAssessment
   };
-  const currentStage = ESIA_STAGES.find(([key]) => key === project.stage)?.[1] || project.stage;
+  const currentStageIndex = Math.max(0, ESIA_STAGES.findIndex(([key]) => key === project.stage));
+  const assessmentProgress = Math.round((currentStageIndex / Math.max(1, ESIA_STAGES.length - 1)) * 100);
+  const currentStage = ESIA_STAGES[currentStageIndex]?.[1] || project.stage;
   const count = (value: unknown) => Array.isArray(value) ? value.length : 0;
 
   return <div className="space-y-7">
-    <div><Link href="/esias" className="text-xs text-neutral-500 hover:text-neutral-900">← ESIA workspace</Link>
+    <div id="project-details" className="scroll-mt-24"><Link href="/esias" className="text-xs text-neutral-500 hover:text-neutral-900">← ESIA workspace</Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-widest text-emerald-700 font-semibold">{project.sector} · {project.assessmentType}</p><h1 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">{project.title}</h1><p className="text-sm text-neutral-500 mt-2">{project.proponent} · {project.projectLocation}, {project.state}{project.lga ? " · " + project.lga : ""}</p></div><div className="flex gap-2"><Link href={"/assessments/esia/"+id+"/sources"} className="rounded-lg border px-3 py-2 text-sm hover:bg-neutral-50">Sources & citations</Link><Link href={"/esias/" + id + "/report"} className="rounded-lg border px-3 py-2 text-sm hover:bg-neutral-50">Report assembly</Link><form action={saveESIAReport.bind(null,id)}><button className="rounded-lg bg-emerald-800 text-white px-3 py-2 text-sm hover:bg-emerald-900">Save report snapshot</button></form></div></div>
     </div>
+
+    <section aria-labelledby="esia-progress-heading" className="rounded-xl bg-white p-5">
+      <div className="flex items-end justify-between gap-3 mb-3"><div><h2 id="esia-progress-heading" className="font-semibold">Assessment progress</h2><p className="text-sm text-neutral-500 mt-1">Current stage: {currentStage}</p></div><p className="text-2xl font-bold tabular-nums">{assessmentProgress}%</p></div>
+      <div role="progressbar" aria-label="Assessment progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={assessmentProgress} className="h-2.5 w-full overflow-hidden rounded-full bg-neutral-100"><div className="h-full rounded-full bg-emerald-700" style={{width: assessmentProgress + "%"}} /></div>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500"><span>{currentStageIndex + 1} of {ESIA_STAGES.length} stages reached</span><span>Progress follows the saved workflow stage</span></div>
+    </section>
 
     <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <Info label="Project proponent" value={project.proponent}/>
@@ -64,7 +72,7 @@ export default async function ESIAProjectPage({ params }: { params: Promise<{ id
       <p className="text-[11px] text-neutral-400 mt-3">PDF and image files up to 12 MB each. Files are private and require an authenticated member of this organisation to open.</p>
     </section>
 
-    <section><div className="flex flex-wrap justify-between items-end gap-2 mb-3"><div><h2 className="text-lg font-semibold">Technical workstreams</h2><p className="text-xs text-neutral-500 mt-1">Edit each register as the assessment progresses. Each section is saved independently.</p></div><p className="text-xs text-neutral-500">Last updated {project.updatedAt.toLocaleString("en-GB")}</p></div>
+    <section id="assessment" className="scroll-mt-24"><div className="flex flex-wrap justify-between items-end gap-2 mb-3"><div><h2 className="text-lg font-semibold">Technical workstreams</h2><p className="text-xs text-neutral-500 mt-1">Edit each register as the assessment progresses. Each section is saved independently.</p></div><p className="text-xs text-neutral-500">Last updated {project.updatedAt.toLocaleString("en-GB")}</p></div>
       <div className="grid gap-4">{ESIA_SECTIONS.map(section=><details key={section.key} className="group rounded-xl border bg-white" open={section.key==="regulatoryRegister" || section.key==="ifcAssessment"}>
         <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-4"><div><h3 className="font-semibold text-sm">{section.title}</h3><p className="text-xs text-neutral-500 mt-1">{section.hint}</p></div><div className="flex items-center gap-3 shrink-0"><span className="text-xs text-neutral-500">{count(values[section.key])} {section.shape==="array"?"entries":"section"}</span><span className="text-neutral-400 group-open:rotate-180 transition-transform">⌄</span></div></summary>
         <div className="border-t px-5 py-4"><ESIAWorkstreamEditor initialValue={values[section.key]} sectionKey={section.key} action={saveESIASection.bind(null,id,section.key)}/></div>

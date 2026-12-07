@@ -28,6 +28,19 @@ export default function AppHeader() {
   const pathname = usePathname();
   const isOnboarding = pathname === "/welcome";
   const [menuOpen, setMenuOpen] = useState(false);
+  const siteMatch = pathname.match(/^\/sites\/([^/]+)/);
+  const esiaMatch = pathname.match(/^\/esias\/([^/]+)/);
+  const projectId = siteMatch?.[1] || esiaMatch?.[1];
+  const projectType = siteMatch ? "site" : esiaMatch ? "esia" : null;
+  const projectBase = projectType === "site" ? "/sites/" + projectId : "/esias/" + projectId;
+  const projectNavigation = projectId && projectType ? [
+    { href: projectBase, label: "Overview" },
+    { href: projectBase + "#project-details", label: "Project details" },
+    { href: projectType === "site" ? projectBase + "/recon" : projectBase + "#field-records", label: "Field records" },
+    { href: projectType === "site" ? projectBase + "/records" : projectBase + "#documents", label: "Documents" },
+    { href: projectBase + "/report", label: "Report" },
+    { href: projectBase + "#assessment", label: "Assessment" },
+  ] : [];
 
   const linkClass = (href: string) =>
     `inline-flex min-h-10 items-center px-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
@@ -38,7 +51,7 @@ export default function AppHeader() {
 
   const menuLinkClass = (href: string) =>
     `flex min-h-12 w-full items-center justify-between px-4 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-emerald-700 ${
-      pathname === href || pathname.startsWith(href + "/")
+      pathname === href.split("#")[0] || pathname.startsWith(href.split("#")[0] + "/")
         ? "bg-emerald-50 text-emerald-900"
         : "bg-white text-neutral-800 hover:bg-neutral-50"
     }`;
@@ -77,8 +90,20 @@ export default function AppHeader() {
       </div>
 
       {!isOnboarding && menuOpen && (
-        <nav id="phaseone-workspace-menu" aria-label="Workspace menu" className="absolute left-0 right-0 top-full border-b border-neutral-200 bg-white p-3 shadow-[0_14px_24px_rgba(0,0,0,0.14)] md:left-auto md:right-8 md:w-72">
+        <nav id="phaseone-workspace-menu" aria-label="Workspace menu" className="absolute left-0 right-0 top-full max-h-[calc(100vh-4rem)] overflow-y-auto border-b border-neutral-200 bg-white p-3 shadow-[0_14px_24px_rgba(0,0,0,0.14)] md:left-auto md:right-8 md:w-80">
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
+            {projectNavigation.length > 0 && (
+              <div className="mb-2">
+                <p className="px-4 pb-2 pt-1 text-xs font-bold uppercase tracking-wide text-neutral-500">Project workspace</p>
+                {projectNavigation.map((item) => (
+                  <Link key={item.label} href={item.href} className={menuLinkClass(item.href)} onClick={() => setMenuOpen(false)}>
+                    <span>{item.label}</span>
+                    <span aria-hidden="true" className="text-lg leading-none">›</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+            <p className="px-4 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Workspace</p>
             {navigation.map((item) => (
               <Link key={item.href} href={item.href} className={menuLinkClass(item.href)} onClick={() => setMenuOpen(false)}>
                 <span>{item.label}</span>
