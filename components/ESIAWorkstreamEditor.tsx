@@ -29,7 +29,7 @@ const LABELS: Record<string, string> = {
   confirmatorySamplingAndVerification: "Confirmatory sampling and verification", siteReinstatement: "Site reinstatement",
   closureCriteria: "Closure criteria", longTermMonitoring: "Long-term monitoring", notificationsAndRegulatoryInterfaces: "Notifications and regulatory interfaces",
   channels: "Grievance channels", responsiblePerson: "Responsible person", responseTime: "Response time", escalationRoute: "Escalation route",
-  settlementAndDemographics: "Settlements and demographics", settlementsAndDemographics: "Settlements and demographics",
+  settlementsAndDemographics: "Settlements and demographics",
   climateAndMeteorology: "Climate and meteorology", geologyAndSoils: "Geology and soils", topographyAndDrainage: "Topography and drainage",
   surfaceWaterAndGroundwater: "Surface water and groundwater", airQuality: "Air quality", noiseAndVibration: "Noise and vibration",
   landUseAndSensitiveReceptors: "Land use and sensitive receptors", habitatsAndEcosystems: "Habitats and ecosystems", flora: "Flora",
