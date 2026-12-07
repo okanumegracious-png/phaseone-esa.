@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { login } from "./actions";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [error, formAction, pending] = useActionState(login, null);
@@ -28,15 +29,11 @@ export default function LoginPage() {
           <p className="mt-4 text-xs text-neutral-500">Private access. Your session expires after 12 hours.</p>
         </form>
 
-        <aside className="mt-5 border-l-2 border-[#aab6a4] bg-white/70 px-5 py-4">
-          <h2 className="text-sm font-semibold text-[#26392c]">For app testers</h2>
-          <p className="mt-2 text-sm leading-6 text-neutral-600">
-            Use the email address and password shared with you by the PhaseOne administrator. There is no public or shared demo password. If you have not received tester credentials, contact the person who invited you.
-          </p>
-          <p className="mt-2 text-sm leading-6 text-neutral-600">
-            Passwords are case-sensitive. Check for extra spaces if sign-in fails.
-          </p>
-        </aside>
+        <div className="mt-5 bg-white/80 px-5 py-4">
+          <p className="text-sm text-neutral-700">New to PhaseOne?</p>
+          <Link href="/signup" className="mt-2 inline-flex min-h-11 items-center justify-center bg-[#26392c] px-5 text-sm font-semibold text-white hover:bg-[#344b39]">Create an organisation workspace</Link>
+          <p className="mt-3 text-xs leading-5 text-neutral-500">If your firm already has a workspace, ask its owner for an invitation rather than creating a duplicate organisation.</p>
+        </div>
       </div>
     </main>
   );
