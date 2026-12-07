@@ -4,9 +4,17 @@ import PhaseOneHero from "@/components/PhaseOneHero";
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#fafaf8]">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-5 sm:px-10 lg:px-16">
-        <Link href="/" className="text-lg font-bold tracking-tight text-neutral-900">PhaseOne</Link>
-        <Link href="/login" className="text-sm font-semibold text-neutral-700 underline decoration-neutral-300 underline-offset-4 hover:text-neutral-950">
+      <header className="mx-auto flex min-h-[76px] w-full max-w-7xl items-center justify-between px-6 sm:px-10 lg:px-16">
+        <Link
+          href="/"
+          className="text-lg font-bold tracking-tight text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c]"
+        >
+          PhaseOne
+        </Link>
+        <Link
+          href="/login"
+          className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#26392c] px-6 text-sm font-semibold text-white shadow-[0_2px_5px_rgba(18,34,23,0.16)] transition-colors hover:bg-[#1c2d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#26392c] active:bg-[#17251b]"
+        >
           Sign in
         </Link>
       </header>
