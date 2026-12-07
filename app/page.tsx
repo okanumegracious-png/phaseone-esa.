@@ -48,7 +48,7 @@ export default function HomePage() {
     <main className="min-h-screen bg-white">
       <header className="mx-auto flex min-h-[76px] w-full max-w-7xl items-center justify-between px-6 sm:px-10 lg:px-16">
         <Link href="/" className="text-lg font-bold tracking-tight text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c]">PhaseOne</Link>
-        <Link href="/login" className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#26392c] px-6 text-sm font-semibold text-white shadow-[0_2px_5px_rgba(18,34,23,0.16)] hover:bg-[#1c2d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#26392c]">Sign in</Link>
+        <div className="flex items-center gap-4"><Link href="/login" className="text-sm font-semibold text-slate-700 hover:text-[#26392c]">Sign in</Link><Link href="/signup" className="inline-flex min-h-11 items-center justify-center bg-[#26392c] px-6 text-sm font-semibold text-white hover:bg-[#1c2d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#26392c]">Create an account</Link></div>
       </header>
 
       <section aria-labelledby="phaseone-hero-title" className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 sm:px-10 md:grid-cols-2 md:py-24 lg:gap-16 lg:px-16">
@@ -57,12 +57,20 @@ export default function HomePage() {
           <h1 id="phaseone-hero-title" className="max-w-xl text-4xl font-bold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.5rem]">The auditable workspace for <span className="text-emerald-700">ESIA and Phase I</span> assessments.</h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">Stop chasing PDFs, formatting Word documents, and writing repetitive reports. PhaseOne brings your field data, regulatory evidence, and report drafting into one secure, centralized platform.</p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <a href="#walkthrough" className="inline-flex min-h-12 items-center justify-center bg-[#26392c] px-6 text-sm font-semibold text-white hover:bg-[#1c2d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c]">Book a 15-minute walkthrough</a>
+            <Link href="/signup" className="inline-flex min-h-12 items-center justify-center bg-[#26392c] px-6 text-sm font-semibold text-white hover:bg-[#1c2d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c]">Create your workspace</Link>
             <a href="#how-it-works" className="inline-flex min-h-12 items-center text-sm font-semibold text-slate-700 underline decoration-slate-400 underline-offset-4 hover:text-emerald-800">See how it works ↓</a>
           </div>
-          <p className="mt-6 max-w-xl text-xs leading-5 text-slate-500">Built for compliance with ASTM E1527-21, IFC Performance Standards, and FMEnv/NESREA regulations.</p>
-        </div>
+         </div>
         <WorkspacePreview />
+      </section>
+
+      <section aria-label="Standards alignment" className="border-y border-slate-100 bg-[#f8faf8]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 px-6 py-8 sm:px-10 lg:px-16">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Built to align with</p>
+          <div className="grid grid-cols-2 gap-5 text-center sm:grid-cols-4 sm:gap-8">
+            {["ASTM E1527-21","IFC Performance Standards","FMEnv","NESREA"].map((standard)=><div key={standard} className="flex min-h-12 items-center justify-center text-sm font-bold tracking-tight text-[#26392c]">{standard}</div>)}
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="problem-title" className="bg-slate-50">
@@ -148,6 +156,22 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section id="pricing" aria-labelledby="pricing-title" className="bg-[#f5f7f5]">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#55715b]">Straightforward plans</p>
+            <h2 id="pricing-title" className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">A workspace that grows with your practice.</h2>
+            <p className="mt-5 text-base leading-7 text-slate-600">Choose a starting point for your team. We currently arrange subscriptions directly, so you can discuss onboarding and fit before payment.</p>
+          </div>
+          <div className="mt-12 grid gap-6 lg:grid-cols-3">
+            <article className="flex flex-col bg-white p-7 shadow-sm"><p className="text-sm font-bold text-[#315b3c]">Starter</p><p className="mt-4 text-4xl font-bold tracking-tight text-slate-950">$199<span className="ml-1 text-sm font-medium text-slate-500">/ month</span></p><p className="mt-3 text-sm leading-6 text-slate-600">For independent consultants and small teams getting their assessment workflow organised.</p><ul className="mt-7 flex-1 space-y-3 text-sm text-slate-700"><li>1 organisation workspace</li><li>Up to 5 active projects</li><li>Evidence and project records</li><li>Branded PDF report output</li></ul><Link href="/signup" className="mt-8 inline-flex min-h-12 items-center justify-center bg-[#26392c] px-5 text-sm font-semibold text-white hover:bg-[#1c2d21]">Start with Starter</Link></article>
+            <article className="flex flex-col bg-[#203629] p-7 text-white shadow-sm"><p className="text-sm font-bold text-white">Professional</p><p className="mt-4 text-4xl font-bold tracking-tight">$499<span className="ml-1 text-sm font-medium text-white/70">/ month</span></p><p className="mt-3 text-sm leading-6 text-white/75">For established environmental practices managing a steady pipeline of assignments.</p><ul className="mt-7 flex-1 space-y-3 text-sm text-white/90"><li>Unlimited projects</li><li>Organisation knowledge base</li><li>Custom report branding and templates</li><li>AI-assisted drafting access as the capability rolls out</li></ul><Link href="/signup" className="mt-8 inline-flex min-h-12 items-center justify-center bg-white px-5 text-sm font-semibold text-[#203629] hover:bg-slate-100">Choose Professional</Link></article>
+            <article className="flex flex-col bg-white p-7 shadow-sm"><p className="text-sm font-bold text-[#315b3c]">Enterprise</p><p className="mt-4 text-4xl font-bold tracking-tight text-slate-950">Custom</p><p className="mt-3 text-sm leading-6 text-slate-600">For larger organisations with procurement, security and support requirements.</p><ul className="mt-7 flex-1 space-y-3 text-sm text-slate-700"><li>Project and workspace needs scoped with your team</li><li>Dedicated support arrangements</li><li>Security review on request</li><li>SSO options discussed as part of enterprise rollout</li></ul><a href="#walkthrough" className="mt-8 inline-flex min-h-12 items-center justify-center border border-[#26392c] px-5 text-sm font-semibold text-[#26392c] hover:bg-[#f3f6f3]">Discuss Enterprise</a></article>
+          </div>
+          <p className="mt-7 text-center text-xs leading-5 text-slate-500">Prices are listed in USD. Subscription activation and payment are arranged directly with PhaseOne; no checkout is processed on this page.</p>
+        </div>
+      </section>
+
       <section id="faq" aria-labelledby="faq-title" className="bg-white">
         <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
           <div className="max-w-3xl">
@@ -170,7 +194,7 @@ export default function HomePage() {
                 Can I use my firm's existing report template?
                 <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
               </summary>
-              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">You can configure your organisation's report logo, header and footer, and set a default report format for the current browser-printable reports. You can print or save those reports as PDF. Directly merging a firm's existing DOCX file and automatically matching its styles is not available yet, so we won't describe that as a live Word-export feature.</p>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">PhaseOne currently supports high-fidelity, browser-printable PDF reports with your organisation's logo, header, footer and report settings. Native DOCX template merging is on our immediate product roadmap. Talk to us about your firm's template requirements and we can discuss the best current workflow.</p>
             </details>
 
             <details className="group py-5">
@@ -178,7 +202,7 @@ export default function HomePage() {
                 How is our project data secured?
                 <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
               </summary>
-              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">PhaseOne uses authenticated access and organisation-scoped records, so workspace data is separated by organisation. Uploaded files are kept in private object storage and accessed through the application; storage credentials remain server-side and storage connections require HTTPS. We do not currently claim independent security certification, a specific at-rest encryption standard or a guaranteed data-residency region. Ask us for a security review if your firm has specific procurement or client requirements.</p>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">PhaseOne uses authenticated access, organisation-scoped records, private object storage and HTTPS connections to protect data in transit. Storage credentials remain server-side. For enterprise procurement, we provide a security review on request so your team can assess the controls and infrastructure relevant to your requirements.</p>
             </details>
 
             <details className="group py-5">
@@ -202,7 +226,7 @@ export default function HomePage() {
                 Are report citations generated and verified automatically?
                 <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
               </summary>
-              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">The current evidence register lets consultants link a report claim to a source record and track whether that citation is unverified, verified or rejected, including who verified it and when. Automatic AI-generated citation discovery is not yet live. A reviewer must check that every cited source actually supports the statement.</p>
+              <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">PhaseOne's evidence register lets consultants connect report claims to source records and track verification, including who checked a citation and when. AI-assisted citation discovery is on the product roadmap. Today, consultants retain control of source selection and must verify that each reference supports the statement before it is used.</p>
             </details>
 
             <details className="group py-5">
@@ -224,16 +248,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-label="Compliance standards" className="border-y border-slate-100 bg-white">
-        <div className="mx-auto max-w-7xl px-6 py-8 sm:px-10 lg:px-16">
-          <p className="text-center text-sm font-semibold leading-7 text-slate-700">Built for compliance with ASTM E1527-21, IFC Performance Standards, and FMEnv/NESREA regulations.</p>
-        </div>
-      </section>
-
       <section id="walkthrough" className="bg-[#203629] text-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-16">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">See PhaseOne in action</p><h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Explore a more organised assessment workflow.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-white/75">Sign in to explore the workspace, or get in touch with your PhaseOne contact to arrange a guided walkthrough.</p></div>
-          <Link href="/login" className="inline-flex min-h-12 shrink-0 items-center justify-center bg-white px-6 text-sm font-semibold text-[#203629] hover:bg-slate-100">Sign in to PhaseOne</Link>
+          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">See PhaseOne in action</p><h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Explore a more organised assessment workflow.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-white/75">Create an organisation workspace or speak with us about onboarding, enterprise requirements and a guided walkthrough.</p></div>
+          <div className="flex flex-wrap gap-3"><Link href="/signup" className="inline-flex min-h-12 shrink-0 items-center justify-center bg-white px-6 text-sm font-semibold text-[#203629] hover:bg-slate-100">Create an account</Link><Link href="/login" className="inline-flex min-h-12 shrink-0 items-center justify-center border border-white/50 px-6 text-sm font-semibold text-white hover:bg-white/10">Sign in</Link></div>
         </div>
       </section>
       <footer className="px-6 py-7 text-center text-xs text-slate-500">PhaseOne · Environmental assessment workspace</footer>
