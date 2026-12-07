@@ -36,7 +36,7 @@ export default function AppHeader() {
         : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950"
     }`;
 
-  const mobileLinkClass = (href: string) =>
+  const menuLinkClass = (href: string) =>
     `flex min-h-12 w-full items-center justify-between px-4 text-left text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-emerald-700 ${
       pathname === href || pathname.startsWith(href + "/")
         ? "bg-emerald-50 text-emerald-900"
@@ -45,7 +45,7 @@ export default function AppHeader() {
 
   return (
     <header className="no-print relative z-40 border-b border-neutral-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-5 md:px-8">
         <Link href="/welcome" className="shrink-0 text-base font-bold tracking-tight text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">
           PhaseOne
         </Link>
@@ -60,36 +60,38 @@ export default function AppHeader() {
           </nav>
         )}
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          {!isOnboarding && (
+        {!isOnboarding && (
+          <div className="ml-auto flex shrink-0 items-center">
             <button
               type="button"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 md:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center bg-transparent p-2 text-neutral-800 hover:text-neutral-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
               aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={menuOpen}
-              aria-controls="phaseone-mobile-navigation"
+              aria-controls="phaseone-workspace-menu"
               onClick={() => setMenuOpen((open) => !open)}
             >
               <MenuIcon open={menuOpen} />
             </button>
-          )}
-          <form action={async () => { await signOut({ callbackUrl: "/login" }); }}>
-            <button type="submit" className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-neutral-600 hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-              Sign out
-            </button>
-          </form>
-        </div>
+          </div>
+        )}
       </div>
 
       {!isOnboarding && menuOpen && (
-        <nav id="phaseone-mobile-navigation" aria-label="Mobile navigation" className="absolute left-0 right-0 top-full border-b border-neutral-200 bg-white p-3 shadow-[0_14px_24px_rgba(0,0,0,0.14)] md:hidden">
+        <nav id="phaseone-workspace-menu" aria-label="Workspace menu" className="absolute left-0 right-0 top-full border-b border-neutral-200 bg-white p-3 shadow-[0_14px_24px_rgba(0,0,0,0.14)] md:left-auto md:right-8 md:w-72">
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {navigation.map((item) => (
-              <Link key={item.href} href={item.href} className={mobileLinkClass(item.href)} onClick={() => setMenuOpen(false)}>
+              <Link key={item.href} href={item.href} className={menuLinkClass(item.href)} onClick={() => setMenuOpen(false)}>
                 <span>{item.label}</span>
                 <span aria-hidden="true" className="text-lg leading-none">›</span>
               </Link>
             ))}
+            <div className="mt-1 pt-1">
+              <form action={async () => { await signOut({ callbackUrl: "/login" }); }}>
+                <button type="submit" className="flex min-h-12 w-full items-center px-4 text-left text-sm font-semibold text-neutral-700 hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-emerald-700">
+                  Sign out
+                </button>
+              </form>
+            </div>
           </div>
         </nav>
       )}
