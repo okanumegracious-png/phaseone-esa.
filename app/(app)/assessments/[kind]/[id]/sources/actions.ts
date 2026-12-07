@@ -10,8 +10,8 @@ export async function addEvidenceCitation(kind: "site" | "esia", assessmentId: s
   const { orgId, userId } = await requireSession();
   const claim = String(formData.get("claim") || "").trim();
   const excerpt = String(formData.get("excerpt") || "").trim();
-  const sourceType = String(formData.get("sourceType") || "");
-  const sourceId = String(formData.get("sourceId") || "");
+  const selectedSource = String(formData.get("sourceId") || "");
+  const [sourceType, sourceId] = selectedSource.split("::", 2);
   if (claim.length < 5 || claim.length > 3000) throw new Error("The report claim must be between 5 and 3,000 characters.");
   if (excerpt.length > 3000) throw new Error("The supporting excerpt is too long.");
   if (!sourceId) throw new Error("Select a supporting source.");
@@ -67,4 +67,10 @@ export async function detachKnowledgeReference(referenceId: string, kind: "site"
     : { id: referenceId, esiaProjectId: assessmentId, document: { orgId } };
   await prisma.knowledgeReference.deleteMany({ where });
   revalidatePath("/assessments/" + kind + "/" + assessmentId + "/sources");
+}
+
+export async function attachKnowledgeReferenceFromForm(kind: "site" | "esia", assessmentId: string, formData: FormData) {
+  const documentId = String(formData.get("documentId") || "");
+  if (!documentId) throw new Error("Select a knowledge reference.");
+  await attachKnowledgeReference(kind, assessmentId, documentId);
 }
