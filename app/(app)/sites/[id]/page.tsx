@@ -27,7 +27,7 @@ export default async function SitePage({ params }: { params: Promise<{ id: strin
   return <div>
     <div className="mb-6">
       <Link href="/sites" className="text-xs text-neutral-500">← Sites</Link>
-      <h1 className="text-2xl font-semibold mt-2">{site.address}</h1>
+      <h1 className="text-2xl font-semibold mt-2">{site.address}</h1><Link href={"/assessments/site/"+site.id+"/sources"} className="inline-block text-sm text-emerald-800 underline mt-2">Manage sources, citations and selected references</Link>
       <p className="text-sm text-neutral-500">{site.client} · {site.propertyType} · {site.transactionType}{site.lender ? " · Lender: " + site.lender : ""}</p>
     </div>
 
