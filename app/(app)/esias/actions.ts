@@ -182,7 +182,7 @@ export async function saveESIASection(projectId: string, section: ESIASection, f
 
 export async function saveESIAReport(projectId: string) {
   const { orgId, userId } = await requireSession();
-  const project = await prisma.eSIAProject.findFirst({ where: { id: projectId, orgId }, include: { org: true, files: { orderBy: { createdAt: "asc" } } } });
+  const project = await prisma.eSIAProject.findFirst({ where: { id: projectId, orgId }, include: { org: true, files: { orderBy: { createdAt: "asc" } }, citations: { orderBy: { createdAt: "asc" } }, knowledgeReferences: { include: { document: true }, orderBy: { selectedAt: "asc" } } } });
   if (!project) throw new Error("Project not found.");
   const latest = await prisma.eSIAReport.findFirst({ where: { projectId }, orderBy: { version: "desc" }, select: { version: true } });
   const version = (latest?.version ?? 0) + 1;
@@ -214,7 +214,9 @@ export async function saveESIAReport(projectId: string) {
     esmp: project.esmp,
     regulatoryRegister: project.regulatoryRegister,
     ifcAssessment: project.ifcAssessment,
-    documents: project.files.map(file => ({ fileName: file.fileName, category: file.category, mimeType: file.mimeType, sizeBytes: file.sizeBytes, url: file.url, notes: file.notes, uploadedAt: file.createdAt.toISOString() }))
+    documents: project.files.map(file => ({ fileName: file.fileName, category: file.category, mimeType: file.mimeType, sizeBytes: file.sizeBytes, url: file.url, notes: file.notes, uploadedAt: file.createdAt.toISOString() })),
+    citations: project.citations.map(citation => ({ claim: citation.claim, sourceType: citation.sourceType, sourceId: citation.sourceId, excerpt: citation.excerpt, verificationStatus: citation.verificationStatus })),
+    knowledgeReferences: project.knowledgeReferences.map(reference => ({ fileName: reference.document.fileName, category: reference.document.category, url: reference.document.url, description: reference.document.description }))
   };
   const report = await prisma.eSIAReport.create({
     data: { projectId, createdById: userId, version, snapshot: snapshot as Prisma.InputJsonValue },
