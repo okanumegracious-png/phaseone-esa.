@@ -60,6 +60,7 @@ model User {
   knowledgeUploads KnowledgeDocument[] @relation("KnowledgeUploader")
   createdTemplates ReportTemplate[] @relation("TemplateCreator")
   createdCitations EvidenceCitation[] @relation("CitationCreator")
+  verifiedCitations EvidenceCitation[] @relation("CitationVerifier")
 }
 model Site {
   id String @id @default(cuid())
@@ -323,6 +324,9 @@ model EvidenceCitation {
   claim String
   excerpt String?
   verificationStatus String @default("UNVERIFIED")
+  verifiedById String?
+  verifiedBy User? @relation("CitationVerifier", fields: [verifiedById], references: [id])
+  verifiedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([orgId, siteId, createdAt])
