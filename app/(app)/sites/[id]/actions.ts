@@ -101,7 +101,7 @@ export async function generateReport(siteId: string) {
       findings: { orderBy: { createdAt: "asc" } },
       questionnaire: true,
       recon: true,
-      citations: { orderBy: { createdAt: "asc" } },
+      citations: { include: { verifiedBy: { select: { name: true } } }, orderBy: { createdAt: "asc" } },
       knowledgeReferences: { include: { document: true }, orderBy: { selectedAt: "asc" } },
     },
   });
@@ -122,7 +122,7 @@ export async function generateReport(siteId: string) {
     records: site.records,
     findings: site.findings,
     questionnaire: site.questionnaire,
-    citations: site.citations.map(c => ({ claim: c.claim, sourceType: c.sourceType, sourceId: c.sourceId, excerpt: c.excerpt, verificationStatus: c.verificationStatus })),
+    citations: site.citations.map(c => ({ claim: c.claim, sourceType: c.sourceType, sourceId: c.sourceId, excerpt: c.excerpt, verificationStatus: c.verificationStatus, verifiedAt: c.verifiedAt?.toISOString() ?? null, verifiedBy: c.verifiedBy?.name ?? null })),
     knowledgeReferences: site.knowledgeReferences.map(r => ({ fileName: r.document.fileName, category: r.document.category, url: r.document.url, description: r.document.description })),
   };
 
