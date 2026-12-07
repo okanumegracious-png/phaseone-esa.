@@ -222,7 +222,7 @@ export default function HomePage() {
               <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">PhaseOne currently supports high-fidelity, browser-printable PDF reports with your organisation's logo, header, footer and report settings. Native DOCX template merging is on our immediate product roadmap. Talk to us about your firm's template requirements and we can discuss the best current workflow.</p>
             </details>
 
-            <details className="group py-5">
+            <details id="security" className="group py-5">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
                 How is our project data secured?
                 <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
