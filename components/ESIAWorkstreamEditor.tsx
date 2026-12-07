@@ -72,11 +72,11 @@ export function ESIAWorkstreamEditor({ initialValue, sectionKey, action }: {
     {isArray ? <div className="space-y-4">
       {(value as unknown[]).map((entry, index) => <div key={index} className="rounded-lg bg-stone-50 p-4">
         <div className="flex items-center justify-between gap-3 mb-3"><h4 className="font-semibold text-sm">{label(sectionKey)} {index + 1}</h4><button type="button" onClick={() => setValue((value as unknown[]).filter((_, i) => i !== index))} className="text-sm text-red-700 hover:underline">Remove</button></div>
-        <Fields value={entry} path={[index]} onChange={(path, next) => setValue(current => setAt(current, path, next))}/>
+        <Fields value={entry} path={[index]} onChange={(path, next) => setValue((current: unknown) => setAt(current, path, next))}/>
       </div>)}
       {template && <button type="button" onClick={() => setValue([...(value as unknown[]), { ...template }])} className="border border-dashed border-stone-400 px-4 py-2 text-sm font-medium hover:bg-stone-50">+ Add {sectionKey === "impactRegister" ? "impact" : sectionKey === "esmp" ? "management action" : sectionKey === "regulatoryRegister" ? "obligation" : "standard assessment"}</button>}
       {!template && (value as unknown[]).length === 0 && <p className="text-sm text-stone-500">No entries yet.</p>}
-    </div> : <Fields value={value} path={[]} onChange={(path, next) => setValue(current => setAt(current, path, next))}/>}
+    </div> : <Fields value={value} path={[]} onChange={(path, next) => setValue((current: unknown) => setAt(current, path, next))}/>}
     <div className="flex justify-end pt-2"><button className="bg-stone-900 text-white px-5 py-2.5 text-sm font-semibold hover:bg-stone-700">Save workstream</button></div>
   </form>;
 }
