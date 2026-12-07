@@ -82,9 +82,75 @@ export default function HomePage() {
       </section>
 
       <section id="how-it-works" aria-labelledby="how-title" className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
-        <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#55715b]">How it works</p><h2 id="how-title" className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">From project intake to a report your team can stand behind.</h2><p className="mt-5 text-base leading-7 text-slate-600">A structured workflow keeps project information, supporting evidence and report preparation connected as the assessment progresses.</p></div>
-        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {[["01","Intake","Set up the project, define its scope and capture the details your team needs to begin."],["02","Collect","Organise site observations, photographs, documents and supporting records in the project workspace."],["03","Draft","Build report sections from the project record and review the supporting information with your team."],["04","Export","Prepare the report for professional review and delivery, with project evidence kept organised."]].map(([n,t,d])=><article key={n} className="border-t-2 border-[#426b4b] pt-5"><p className="text-xs font-bold text-[#52715a]">{n}</p><h3 className="mt-3 text-xl font-bold text-slate-900">{t}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{d}</p></article>)}
+        <div className="max-w-3xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#55715b]">How it works</p>
+          <h2 id="how-title" className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">From first site visit to final report.</h2>
+          <p className="mt-5 text-base leading-7 text-slate-600">PhaseOne guides you through a structured, compliant workflow, keeping your evidence and your writing connected at every stage.</p>
+        </div>
+        <div className="relative mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          {[
+            ["01","Intake & Scoping","Start with the regulatory context. Log the project details, lender requirements (IFC/AfDB), and FMEnv screening categories to establish a clear, compliant baseline."],
+            ["02","Evidence Collection","Add baseline studies, field photos, GIS coordinates, and stakeholder logs. PhaseOne securely indexes your project records so they can be organised and referenced."],
+            ["03","AI-Assisted Drafting","Generate report sections from your assessment materials. Review AI-assisted text alongside its supporting evidence and verify every source before it enters the report."],
+            ["04","Review & Export","Senior consultants review, edit, and sign off on the final report. Prepare a consistent document for export using your firm’s reporting format."]
+          ].map(([n,t,d])=><article key={n} className="relative border-t-2 border-[#426b4b] pt-5">
+            <p className="text-5xl font-bold leading-none tracking-tight text-[#d6e3d8]">{n}</p>
+            <h3 className="mt-5 text-xl font-bold text-slate-900">{t}</h3>
+            <p className="mt-3 text-sm leading-7 text-slate-600">{d}</p>
+          </article>)}
+        </div>
+        <div className="mt-12">
+          <Link href="/welcome" className="inline-flex min-h-12 items-center justify-center bg-[#26392c] px-7 text-sm font-semibold text-white hover:bg-[#1c2d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c]">Start your first assessment</Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="features-title" className="bg-[#f5f7f5]">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#55715b]">A connected reporting toolkit</p>
+            <h2 id="features-title" className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">The details behind a defensible report.</h2>
+            <p className="mt-5 text-base leading-7 text-slate-600">Keep the source material, firm knowledge and final document connected instead of rebuilding the same context for every assessment.</p>
+          </div>
+          <div className="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-8">
+            <article className="min-w-0">
+              <div className="mb-6 flex min-h-[190px] flex-col justify-between bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3"><span className="text-xs font-bold text-slate-800">Report excerpt</span><span className="text-[10px] text-slate-400">SECTION 4.2</span></div>
+                <p className="py-5 text-sm leading-7 text-slate-700">The site is underlain by predominantly sandy deposits, with localised areas of made ground identified during the assessment<span className="ml-1 align-super text-xs font-bold text-[#347348]">[1]</span>.</p>
+                <div className="flex items-start gap-3 border-t border-slate-100 pt-3"><span className="text-xs font-bold text-[#347348]">[1]</span><div><p className="text-xs font-semibold text-slate-800">Source record</p><p className="mt-1 text-[11px] leading-5 text-slate-500">Baseline study · Ground conditions · Page 18</p></div></div>
+              </div>
+              <h3 className="text-xl font-bold text-slate-900">Source citations</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">Trace report statements back to the evidence used to prepare them. Review the referenced document, field record or observation before accepting a finding.</p>
+            </article>
+            <article className="min-w-0">
+              <div className="mb-6 min-h-[190px] bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3"><span className="text-xs font-bold text-slate-800">Firm knowledge base</span><span className="text-[10px] text-[#52715a]">LIBRARY</span></div>
+                <div className="mt-4 space-y-3">
+                  {[["Baseline studies","12 documents"],["Previous ESIA reports","08 documents"],["Regulatory guidance","06 documents"]].map(([a,b])=><div key={a} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0"><div className="flex items-center gap-3"><span className="flex h-8 w-8 items-center justify-center bg-[#e8f0e9] text-xs font-bold text-[#315b3c]">▤</span><span className="text-xs font-medium text-slate-700">{a}</span></div><span className="text-[10px] text-slate-400">{b}</span></div>)}
+                </div>
+              </div>
+              <h3 className="text-xl font-bold text-slate-900">Knowledge base</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">Keep useful reports, baseline studies and reference materials organised for your team. Bring relevant firm knowledge into a new assessment when it applies.</p>
+            </article>
+            <article className="min-w-0">
+              <div className="mb-6 min-h-[190px] bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3"><span className="text-xs font-bold text-slate-800">Report settings</span><span className="text-[10px] text-[#52715a]">TEMPLATES</span></div>
+                <div className="mt-4 border border-slate-200 p-4">
+                  <div className="flex items-center gap-3"><div className="flex h-9 w-9 items-center justify-center bg-[#e8f0e9] text-sm font-bold text-[#315b3c]">W</div><div><p className="text-xs font-semibold text-slate-800">Company ESIA Report</p><p className="mt-1 text-[10px] text-slate-400">Firm document format</p></div></div>
+                  <div className="mt-4 space-y-2"><div className="h-1.5 w-full bg-slate-100"/><div className="h-1.5 w-4/5 bg-slate-100"/><div className="h-1.5 w-11/12 bg-slate-100"/></div>
+                  <p className="mt-4 text-[10px] font-semibold text-[#52715a]">Branding · Section order · Formatting</p>
+                </div>
+              </div>
+              <h3 className="text-xl font-bold text-slate-900">Custom templates</h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">Keep report structure and presentation consistent with your firm’s standards. Prepare deliverables around the format your reviewers and clients expect.</p>
+            </article>
+          </div>
+          <p className="mt-8 text-xs leading-5 text-slate-500">Interface previews are illustrative. Feature availability depends on the assessment workflow and workspace configuration.</p>
+        </div>
+      </section>
+
+      <section aria-label="Compliance standards" className="border-y border-slate-100 bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-8 sm:px-10 lg:px-16">
+          <p className="text-center text-sm font-semibold leading-7 text-slate-700">Built for compliance with ASTM E1527-21, IFC Performance Standards, and FMEnv/NESREA regulations.</p>
         </div>
       </section>
 
