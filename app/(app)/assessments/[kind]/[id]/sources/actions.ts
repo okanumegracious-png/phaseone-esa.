@@ -11,7 +11,10 @@ export async function addEvidenceCitation(kind: "site" | "esia", assessmentId: s
   const claim = String(formData.get("claim") || "").trim();
   const excerpt = String(formData.get("excerpt") || "").trim();
   const selectedSource = String(formData.get("sourceId") || "");
-  const [sourceType, sourceId] = selectedSource.split("::", 2);
+  const [sourceTypeRaw, sourceIdRaw] = selectedSource.split("::", 2);
+  const sourceType = sourceTypeRaw || "";
+  const sourceId = sourceIdRaw || "";
+  if (kind !== "site" && kind !== "esia") throw new Error("Invalid assessment type.");
   if (claim.length < 5 || claim.length > 3000) throw new Error("The report claim must be between 5 and 3,000 characters.");
   if (excerpt.length > 3000) throw new Error("The supporting excerpt is too long.");
   if (!sourceId) throw new Error("Select a supporting source.");
@@ -39,6 +42,7 @@ export async function addEvidenceCitation(kind: "site" | "esia", assessmentId: s
 }
 
 export async function updateCitationStatus(citationId: string, kind: "site" | "esia", assessmentId: string, status: "VERIFIED" | "REJECTED" | "UNVERIFIED") {
+  if (kind !== "site" && kind !== "esia") throw new Error("Invalid assessment type.");
   const { orgId } = await requireSession();
   const citation = await prisma.evidenceCitation.findFirst({ where: { id: citationId, orgId, ...(kind === "site" ? { siteId: assessmentId } : { esiaProjectId: assessmentId }) }, select: { id: true } });
   if (!citation) throw new Error("Citation not found.");
@@ -47,6 +51,7 @@ export async function updateCitationStatus(citationId: string, kind: "site" | "e
 }
 
 export async function attachKnowledgeReference(kind: "site" | "esia", assessmentId: string, documentId: string) {
+  if (kind !== "site" && kind !== "esia") throw new Error("Invalid assessment type.");
   const { orgId, userId } = await requireSession();
   const doc = await prisma.knowledgeDocument.findFirst({ where: { id: documentId, orgId }, select: { id: true } });
   if (!doc) throw new Error("Knowledge document not found in this organisation.");
@@ -61,6 +66,7 @@ export async function attachKnowledgeReference(kind: "site" | "esia", assessment
 }
 
 export async function detachKnowledgeReference(referenceId: string, kind: "site" | "esia", assessmentId: string) {
+  if (kind !== "site" && kind !== "esia") throw new Error("Invalid assessment type.");
   const { orgId } = await requireSession();
   const where = kind === "site"
     ? { id: referenceId, siteId: assessmentId, document: { orgId } }
