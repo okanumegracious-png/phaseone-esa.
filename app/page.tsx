@@ -156,6 +156,31 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section aria-labelledby="who-title" className="bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#55715b]">Who it's for</p>
+            <h2 id="who-title" className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Built around the way environmental teams work.</h2>
+            <p className="mt-5 text-base leading-7 text-slate-600">Whether you work independently or across a larger practice, keep assessment work organised and easier to review.</p>
+          </div>
+          <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            <article className="border-t-2 border-[#426b4b] pt-5">
+              <h3 className="text-xl font-bold text-slate-900">Independent Consultants</h3>
+              <p className="mt-3 text-base leading-7 text-slate-600">Stop working nights and weekends assembling exhibits.</p>
+            </article>
+            <article className="border-t-2 border-[#426b4b] pt-5">
+              <h3 className="text-xl font-bold text-slate-900">Boutique Firms</h3>
+              <p className="mt-3 text-base leading-7 text-slate-600">Keep your standard templates and institutional knowledge in one place.</p>
+            </article>
+            <article className="border-t-2 border-[#426b4b] pt-5">
+              <h3 className="text-xl font-bold text-slate-900">Large Enterprises</h3>
+              <p className="mt-3 text-base leading-7 text-slate-600">Procurement-ready security, SSO, and dedicated onboarding.</p>
+              <p className="mt-3 text-xs leading-5 text-slate-500">Enterprise security reviews and onboarding can be discussed with our team. SSO is part of the enterprise rollout roadmap.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section id="pricing" aria-labelledby="pricing-title" className="bg-[#f5f7f5]">
         <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
           <div className="mx-auto max-w-3xl text-center">
@@ -197,7 +222,7 @@ export default function HomePage() {
               <p className="max-w-4xl pt-3 pr-8 text-sm leading-7 text-slate-600">PhaseOne currently supports high-fidelity, browser-printable PDF reports with your organisation's logo, header, footer and report settings. Native DOCX template merging is on our immediate product roadmap. Talk to us about your firm's template requirements and we can discuss the best current workflow.</p>
             </details>
 
-            <details className="group py-5">
+            <details id="security" className="group py-5">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-5 text-left text-base font-bold text-slate-900 marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c] [&::-webkit-details-marker]:hidden">
                 How is our project data secured?
                 <span aria-hidden="true" className="shrink-0 text-xl font-normal text-[#426b4b] group-open:hidden">+</span><span aria-hidden="true" className="hidden shrink-0 text-xl font-normal text-[#426b4b] group-open:inline">−</span>
@@ -254,7 +279,23 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-3"><Link href="/signup" className="inline-flex min-h-12 shrink-0 items-center justify-center bg-white px-6 text-sm font-semibold text-[#203629] hover:bg-slate-100">Create an account</Link><Link href="/login" className="inline-flex min-h-12 shrink-0 items-center justify-center border border-white/50 px-6 text-sm font-semibold text-white hover:bg-white/10">Sign in</Link></div>
         </div>
       </section>
-      <footer className="px-6 py-7 text-center text-xs text-slate-500">PhaseOne · Environmental assessment workspace</footer>
+      <footer className="bg-[#17271d] text-white">
+        <div className="mx-auto max-w-7xl px-6 py-10 sm:px-10 lg:px-16">
+          <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <Link href="/" className="text-lg font-bold tracking-tight text-white">PhaseOne</Link>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-white/70">Environmental assessment workspace for independent professionals and teams.</p>
+            </div>
+            <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80">
+              <a href="mailto:okanumegracious@gmail.com?subject=PhaseOne%20Privacy%20Policy%20Request" className="underline-offset-4 hover:text-white hover:underline">Privacy Policy</a>
+              <a href="mailto:okanumegracious@gmail.com?subject=PhaseOne%20Terms%20of%20Service%20Request" className="underline-offset-4 hover:text-white hover:underline">Terms of Service</a>
+              <a href="#security" className="underline-offset-4 hover:text-white hover:underline">Security</a>
+              <a href="mailto:okanumegracious@gmail.com" className="underline-offset-4 hover:text-white hover:underline">Contact</a>
+            </nav>
+          </div>
+          <div className="mt-8 border-t border-white/15 pt-5 text-xs leading-5 text-white/60">© 2026 PhaseOne. Built for environmental professionals by Gracious.</div>
+        </div>
+      </footer>
     </main>
   );
 }
