@@ -10,7 +10,7 @@ import { saveESIAReport } from "../../actions";
 export default async function ESIAReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { orgId } = await requireSession();
-  const project = await prisma.eSIAProject.findFirst({ where: { id, orgId }, include: { org: true, files: { orderBy: { createdAt: "asc" } }, citations: { orderBy: { createdAt: "asc" } }, knowledgeReferences: { include: { document: true }, orderBy: { selectedAt: "asc" } } } });
+  const project = await prisma.eSIAProject.findFirst({ where: { id, orgId }, include: { org: true, files: { orderBy: { createdAt: "asc" } }, citations: { include: { verifiedBy: { select: { name: true } } }, orderBy: { createdAt: "asc" } }, knowledgeReferences: { include: { document: true }, orderBy: { selectedAt: "asc" } } } });
   if (!project) notFound();
   const template = await prisma.reportTemplate.findFirst({ where: { orgId: project.orgId, isDefault: true } });
   const latest = await prisma.eSIAReport.findFirst({ where: { projectId: id }, orderBy: { version: "desc" } });
