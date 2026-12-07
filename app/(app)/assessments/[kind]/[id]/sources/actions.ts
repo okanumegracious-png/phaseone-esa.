@@ -43,10 +43,10 @@ export async function addEvidenceCitation(kind: "site" | "esia", assessmentId: s
 
 export async function updateCitationStatus(citationId: string, kind: "site" | "esia", assessmentId: string, status: "VERIFIED" | "REJECTED" | "UNVERIFIED") {
   if (kind !== "site" && kind !== "esia") throw new Error("Invalid assessment type.");
-  const { orgId } = await requireSession();
+  const { orgId, userId } = await requireSession();
   const citation = await prisma.evidenceCitation.findFirst({ where: { id: citationId, orgId, ...(kind === "site" ? { siteId: assessmentId } : { esiaProjectId: assessmentId }) }, select: { id: true } });
   if (!citation) throw new Error("Citation not found.");
-  await prisma.evidenceCitation.update({ where: { id: citation.id }, data: { verificationStatus: status } });
+  await prisma.evidenceCitation.update({ where: { id: citation.id }, data: { verificationStatus: status, verifiedById: status === "VERIFIED" ? userId : null, verifiedAt: status === "VERIFIED" ? new Date() : null } });
   revalidatePath("/assessments/" + kind + "/" + assessmentId + "/sources");
 }
 
