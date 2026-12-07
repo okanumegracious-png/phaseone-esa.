@@ -1,34 +1,100 @@
 import Link from "next/link";
 import PhaseOneHero from "@/components/PhaseOneHero";
 
+function FolderIcon() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2h6a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/><path d="M3.8 10h16.4" stroke="currentColor" strokeWidth="1.6"/></svg>;
+}
+function ClockIcon() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6"/><path d="M12 7v5l3.2 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>;
+}
+function ShieldIcon() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none"><path d="M12 3 19 6v5.5c0 4.4-2.8 7.6-7 9.5-4.2-1.9-7-5.1-7-9.5V6z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
+function WorkspacePreview() {
+  return (
+    <div className="relative mx-auto w-full max-w-[620px]">
+      <div className="absolute -inset-4 rounded-[22px] bg-[#203d2b]/10 blur-2xl" />
+      <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_28px_80px_rgba(15,23,42,0.2)]">
+        <div className="flex h-12 items-center justify-between border-b border-slate-200 bg-white px-4">
+          <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#294d36]"/><span className="text-xs font-bold tracking-tight text-slate-900">PhaseOne</span><span className="ml-2 hidden text-[11px] text-slate-400 sm:inline">/ Project workspace</span></div>
+          <div className="text-[10px] font-medium text-slate-500">ENVIRONMENTAL ASSESSMENT</div>
+        </div>
+        <div className="grid min-h-[340px] grid-cols-[126px_1fr] sm:grid-cols-[158px_1fr]">
+          <aside className="border-r border-slate-100 bg-slate-50 p-3 sm:p-4">
+            <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">Workspace</p>
+            {["Overview","Project details","Field records","Documents","Report"].map((item,i)=><div key={item} className={`mb-1 flex items-center gap-2 rounded px-2 py-2 text-[10px] sm:text-[11px] ${i===0?"bg-[#e8f0e9] font-semibold text-[#294d36]":"text-slate-500"}`}><span className={`h-1.5 w-1.5 rounded-full ${i===0?"bg-[#3e714d]":"bg-slate-300"}`}/>{item}</div>)}
+            <div className="mt-8 border-t border-slate-200 pt-3"><p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400">Assessment</p><p className="mt-2 text-[10px] text-slate-500">Evidence register</p><p className="mt-2 text-[10px] text-slate-500">Workstreams</p></div>
+          </aside>
+          <div className="min-w-0 p-4 sm:p-6">
+            <div className="flex items-start justify-between gap-3"><div><p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#52715a]">PROJECT WORKSPACE</p><h3 className="mt-2 text-base font-semibold tracking-tight text-slate-900 sm:text-xl">Riverside Industrial Site</h3><p className="mt-1 text-[10px] text-slate-500 sm:text-xs">Phase I Environmental Site Assessment</p></div><span className="shrink-0 bg-[#e8f0e9] px-2 py-1 text-[9px] font-semibold text-[#315b3c] sm:text-[10px]">IN PROGRESS</span></div>
+            <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+              {[["12","Field records"],["28","Photographs"],["6","Documents"]].map(([n,l])=><div key={l} className="bg-slate-50 p-2.5 sm:p-3"><p className="text-lg font-semibold text-slate-900 sm:text-xl">{n}</p><p className="mt-1 text-[9px] text-slate-500 sm:text-[10px]">{l}</p></div>)}
+            </div>
+            <div className="mt-5"><div className="mb-2 flex items-center justify-between"><p className="text-[11px] font-semibold text-slate-800 sm:text-xs">Assessment progress</p><p className="text-[10px] font-semibold text-[#3e714d]">68%</p></div><div className="h-1.5 bg-slate-100"><div className="h-full w-[68%] bg-[#477653]"/></div></div>
+            <div className="mt-5 border-t border-slate-100 pt-4"><div className="mb-3 flex items-center justify-between"><p className="text-[11px] font-semibold text-slate-800 sm:text-xs">Recent project activity</p><span className="text-[9px] text-slate-400">VIEW ALL</span></div>
+              {[["Site reconnaissance notes added","Field records · Today"],["Historical map uploaded","Documents · Yesterday"],["Photo log updated","Evidence · 2 days ago"]].map(([a,b])=><div key={a} className="flex items-center justify-between gap-2 border-t border-slate-100 py-2.5 first:border-0"><div className="min-w-0"><p className="truncate text-[10px] font-medium text-slate-700 sm:text-[11px]">{a}</p><p className="mt-0.5 text-[9px] text-slate-400">{b}</p></div><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5c8965]"/></div>)}
+            </div>
+          </div>
+        </div>
+      </div>
+      <p className="mt-3 text-center text-[10px] text-slate-400">Illustrative workspace preview</p>
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[#fafaf8]">
+    <main className="min-h-screen bg-white">
       <header className="mx-auto flex min-h-[76px] w-full max-w-7xl items-center justify-between px-6 sm:px-10 lg:px-16">
-        <Link
-          href="/"
-          className="text-lg font-bold tracking-tight text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c]"
-        >
-          PhaseOne
-        </Link>
-        <Link
-          href="/login"
-          className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#26392c] px-6 text-sm font-semibold text-white shadow-[0_2px_5px_rgba(18,34,23,0.16)] transition-colors hover:bg-[#1c2d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#26392c] active:bg-[#17251b]"
-        >
-          Sign in
-        </Link>
+        <Link href="/" className="text-lg font-bold tracking-tight text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c]">PhaseOne</Link>
+        <Link href="/login" className="inline-flex min-h-11 items-center justify-center rounded-[4px] bg-[#26392c] px-6 text-sm font-semibold text-white shadow-[0_2px_5px_rgba(18,34,23,0.16)] hover:bg-[#1c2d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#26392c]">Sign in</Link>
       </header>
-      <PhaseOneHero variant="introduction" />
-      <section className="mx-auto grid max-w-7xl gap-10 px-6 py-16 sm:px-10 md:grid-cols-2 lg:px-16">
+
+      <section aria-labelledby="phaseone-hero-title" className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 sm:px-10 md:grid-cols-2 md:py-24 lg:gap-16 lg:px-16">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#64745f]">One workspace, two workflows</p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-neutral-950">Environmental assessment, organised from the start.</h2>
+          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-[#55715b]">Environmental assessment workspace</p>
+          <h1 id="phaseone-hero-title" className="max-w-xl text-4xl font-bold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.5rem]">The auditable workspace for <span className="text-emerald-700">ESIA and Phase I</span> assessments.</h1>
+          <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">Stop chasing PDFs, formatting Word documents, and writing repetitive reports. PhaseOne brings your field data, regulatory evidence, and report drafting into one secure, centralized platform.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#walkthrough" className="inline-flex min-h-12 items-center justify-center bg-[#26392c] px-6 text-sm font-semibold text-white hover:bg-[#1c2d21] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#26392c]">Book a 15-minute walkthrough</a>
+            <a href="#how-it-works" className="inline-flex min-h-12 items-center text-sm font-semibold text-slate-700 underline decoration-slate-400 underline-offset-4 hover:text-emerald-800">See how it works ↓</a>
+          </div>
+          <p className="mt-6 max-w-xl text-xs leading-5 text-slate-500">Built for compliance with ASTM E1527-21, IFC Performance Standards, and FMEnv/NESREA regulations.</p>
         </div>
-        <p className="max-w-xl text-base leading-7 text-neutral-600">
-          Manage Nigeria EIA / ESIA assignments and Phase I Environmental Site Assessments with structured project records, field evidence and reporting workflows.
-        </p>
+        <WorkspacePreview />
       </section>
-      <footer className="px-6 pb-8 text-center text-xs text-neutral-400">Built by Gracious</footer>
+
+      <section aria-labelledby="problem-title" className="bg-slate-50">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#55715b]">The problem</p>
+            <h2 id="problem-title" className="mt-4 text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl">The hidden cost of traditional environmental reporting.</h2>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600">Your senior consultants didn’t spend years earning their credentials to spend 20 hours a week formatting exhibits and hunting for baseline studies.</p>
+          </div>
+          <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-12">
+            <article><div className="mb-5 flex h-11 w-11 items-center justify-center bg-[#e5eee6] text-[#315b3c]"><FolderIcon/></div><h3 className="text-lg font-bold text-slate-900">Evidence is scattered.</h3><p className="mt-3 text-sm leading-7 text-slate-600">Field photos are on a phone, baseline studies are buried in a Dropbox folder, and stakeholder logs are in a notebook. Assembling the pieces takes longer than the actual analysis.</p></article>
+            <article><div className="mb-5 flex h-11 w-11 items-center justify-center bg-[#e5eee6] text-[#315b3c]"><ClockIcon/></div><h3 className="text-lg font-bold text-slate-900">Billable hours lost to drafting.</h3><p className="mt-3 text-sm leading-7 text-slate-600">Writing the same regulatory frameworks and baseline descriptions over and over drains your firm’s margins. You are paying senior rates for junior copy-pasting.</p></article>
+            <article><div className="mb-5 flex h-11 w-11 items-center justify-center bg-[#e5eee6] text-[#315b3c]"><ShieldIcon/></div><h3 className="text-lg font-bold text-slate-900">Weak audit trails.</h3><p className="mt-3 text-sm leading-7 text-slate-600">Lenders and regulators are demanding stricter evidence. Unsourced claims and missing citations lead to delayed approvals, rejected reports, and professional liability.</p></article>
+          </div>
+          <p className="mx-auto mt-16 max-w-4xl text-center text-lg font-bold leading-8 text-slate-900">PhaseOne fixes this. We built a workspace that connects your evidence directly to your report, so your team can focus on the science, not the formatting.</p>
+        </div>
+      </section>
+
+      <section id="how-it-works" aria-labelledby="how-title" className="mx-auto max-w-7xl px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
+        <div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#55715b]">How it works</p><h2 id="how-title" className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">From project intake to a report your team can stand behind.</h2><p className="mt-5 text-base leading-7 text-slate-600">A structured workflow keeps project information, supporting evidence and report preparation connected as the assessment progresses.</p></div>
+        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {[["01","Intake","Set up the project, define its scope and capture the details your team needs to begin."],["02","Collect","Organise site observations, photographs, documents and supporting records in the project workspace."],["03","Draft","Build report sections from the project record and review the supporting information with your team."],["04","Export","Prepare the report for professional review and delivery, with project evidence kept organised."]].map(([n,t,d])=><article key={n} className="border-t-2 border-[#426b4b] pt-5"><p className="text-xs font-bold text-[#52715a]">{n}</p><h3 className="mt-3 text-xl font-bold text-slate-900">{t}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{d}</p></article>)}
+        </div>
+      </section>
+
+      <section id="walkthrough" className="bg-[#203629] text-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-14 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-16">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">See PhaseOne in action</p><h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Explore a more organised assessment workflow.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-white/75">Sign in to explore the workspace, or get in touch with your PhaseOne contact to arrange a guided walkthrough.</p></div>
+          <Link href="/login" className="inline-flex min-h-12 shrink-0 items-center justify-center bg-white px-6 text-sm font-semibold text-[#203629] hover:bg-slate-100">Sign in to PhaseOne</Link>
+        </div>
+      </section>
+      <footer className="px-6 py-7 text-center text-xs text-slate-500">PhaseOne · Environmental assessment workspace</footer>
     </main>
   );
 }
