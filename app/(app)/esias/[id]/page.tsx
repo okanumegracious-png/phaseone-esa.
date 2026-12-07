@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 import { ESIA_DEFAULTS, ESIA_SECTIONS, ESIA_STAGES, ESIA_STATUS_LABEL } from "@/lib/esia";
+import { ESIAWorkstreamEditor } from "@/components/ESIAWorkstreamEditor";
 import { deleteESIAFile, saveESIAApprovalDetails, saveESIAReport, saveESIASection, updateESIAStage, uploadESIAFile } from "../actions";
 
 export default async function ESIAProjectPage({ params }: { params: Promise<{ id: string }> }) {
@@ -66,7 +67,7 @@ export default async function ESIAProjectPage({ params }: { params: Promise<{ id
     <section><div className="flex flex-wrap justify-between items-end gap-2 mb-3"><div><h2 className="text-lg font-semibold">Technical workstreams</h2><p className="text-xs text-neutral-500 mt-1">Edit each register as the assessment progresses. Each section is saved independently.</p></div><p className="text-xs text-neutral-500">Last updated {project.updatedAt.toLocaleString("en-GB")}</p></div>
       <div className="grid gap-4">{ESIA_SECTIONS.map(section=><details key={section.key} className="group rounded-xl border bg-white" open={section.key==="regulatoryRegister" || section.key==="ifcAssessment"}>
         <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-4"><div><h3 className="font-semibold text-sm">{section.title}</h3><p className="text-xs text-neutral-500 mt-1">{section.hint}</p></div><div className="flex items-center gap-3 shrink-0"><span className="text-xs text-neutral-500">{count(values[section.key])} {section.shape==="array"?"entries":"section"}</span><span className="text-neutral-400 group-open:rotate-180 transition-transform">⌄</span></div></summary>
-        <div className="border-t px-5 py-4"><form action={saveESIASection.bind(null,id,section.key)} className="space-y-3"><label className="block text-xs font-medium text-neutral-600" htmlFor={section.key}>Structured section data (JSON)</label><textarea id={section.key} name="content" required rows={section.key==="baselineData"||section.key==="stakeholderEngagement"?16:12} defaultValue={JSON.stringify(values[section.key],null,2)} spellCheck={false} className="w-full rounded-lg border bg-neutral-50 px-3 py-3 text-xs leading-5 font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700/20"/><div className="flex justify-between items-center gap-3"><p className="text-[11px] text-neutral-400">Valid JSON required · Maximum 50,000 characters</p><button className="rounded-lg bg-neutral-900 text-white px-4 py-2 text-xs font-medium hover:bg-neutral-700">Save section</button></div></form></div>
+        <div className="border-t px-5 py-4"><ESIAWorkstreamEditor initialValue={values[section.key]} sectionKey={section.key} action={saveESIASection.bind(null,id,section.key)}/></div>
       </details>)}</div>
     </section>
 
