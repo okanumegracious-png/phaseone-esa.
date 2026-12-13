@@ -99,18 +99,17 @@ export default function AppHeader() {
           onClick={() => toggleGroup(group.id)}
         >
           <span>{group.label}</span>
-          <Chevron open={expanded} />
+          <span className={"transition-transform duration-300 [transition-timing-function:var(--phaseone-spring)] " + (expanded ? "rotate-180" : "")}><Chevron open={false} /></span>
         </button>
-        {expanded && (
-          <div id={`menu-group-${group.id}`} className="pb-2 pl-3">
+        <div id={`menu-group-${group.id}`} aria-hidden={!expanded} className={"grid grid-rows-[0fr] [transition:grid-template-rows_360ms_var(--phaseone-spring)] " + (expanded ? "grid-rows-[1fr]" : "")}>
+          <div className="min-h-0 overflow-hidden"><div className="pb-2 pl-3">
             {group.items.map((item) => (
-              <Link key={item.label} href={item.href} className={linkClass(item.href)} onClick={() => setMenuOpen(false)}>
-                <span>{item.label}</span>
-                <span aria-hidden="true" className="text-lg leading-none">›</span>
+              <Link key={item.label} href={item.href} tabIndex={expanded ? 0 : -1} className={linkClass(item.href)} onClick={() => setMenuOpen(false)}>
+                <span>{item.label}</span><span aria-hidden="true" className="text-lg leading-none">›</span>
               </Link>
             ))}
-          </div>
-        )}
+          </div></div>
+        </div>
       </section>
     );
   };
