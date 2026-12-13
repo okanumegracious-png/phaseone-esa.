@@ -73,7 +73,7 @@ export default async function ESIAProjectPage({ params }: { params: Promise<{ id
     </section>
 
     <section id="assessment" className="scroll-mt-24"><div className="flex flex-wrap justify-between items-end gap-2 mb-3"><div><h2 className="text-lg font-semibold">Technical workstreams</h2><p className="text-xs text-neutral-500 mt-1">Edit each register as the assessment progresses. Each section is saved independently.</p></div><p className="text-xs text-neutral-500">Last updated {project.updatedAt.toLocaleString("en-GB")}</p></div>
-      <div className="grid gap-4">{ESIA_SECTIONS.map(section=><details key={section.key} className="group rounded-xl border bg-white" open={section.key==="regulatoryRegister" || section.key==="ifcAssessment"}>
+      <div className="grid gap-4">{ESIA_SECTIONS.map(section=><details key={section.key} className="phaseone-accordion group rounded-xl border bg-white" open={section.key==="regulatoryRegister" || section.key==="ifcAssessment"}>
         <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-4"><div><h3 className="font-semibold text-sm">{section.title}</h3><p className="text-xs text-neutral-500 mt-1">{section.hint}</p></div><div className="flex items-center gap-3 shrink-0"><span className="text-xs text-neutral-500">{count(values[section.key])} {section.shape==="array"?"entries":"section"}</span><span className="text-neutral-400 group-open:rotate-180 transition-transform">⌄</span></div></summary>
         <div className="border-t px-5 py-4"><ESIAWorkstreamEditor initialValue={values[section.key]} sectionKey={section.key} action={saveESIASection.bind(null,id,section.key)}/></div>
       </details>)}</div>
