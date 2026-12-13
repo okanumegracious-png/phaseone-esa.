@@ -1,9 +1,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@media print {
-  .no-print { display: none !important; }
-  .print-page { page-break-after: always; }
-  body { background: white; }
-  @page { margin: 0.75in; }
-}
+
+:root { --phaseone-spring: linear(0, 0.18 18%, 0.62 52%, 0.9 76%, 1.02 94%, 1); }
+button:not([data-no-press]) { transform-origin: center; transition: transform 180ms var(--phaseone-spring); }
+button:not(:disabled):active { transform: scale(0.97); }
+details.phaseone-accordion { interpolate-size: allow-keywords; }
+details.phaseone-accordion::details-content { block-size: 0; overflow: clip; transition: block-size 360ms var(--phaseone-spring); }
+details.phaseone-accordion[open]::details-content { block-size: auto; }
+@keyframes phaseone-shake { 0%,100% { transform: translateX(0); } 18%,54%,86% { transform: translateX(-4px); } 36%,70% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { button:not([data-no-press]), details.phaseone-accordion::details-content { transition-duration: 0.01ms; } .phaseone-invalid-password { animation: none !important; } }
+@media print { .no-print { display: none !important; } .print-page { page-break-after: always; } body { background: white; } @page { margin: 0.75in; } }
