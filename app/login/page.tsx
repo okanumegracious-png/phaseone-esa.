@@ -19,9 +19,9 @@ export default function LoginPage() {
           <input id="email" name="email" type="email" autoComplete="username" required className="mb-5 w-full border border-neutral-300 px-3 py-3 text-base outline-none focus:border-[#64745f] focus:ring-2 focus:ring-[#dce5d7]" placeholder="you@firm.com" />
 
           <label htmlFor="password" className="mb-1 block text-sm font-semibold text-neutral-800">Password</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required className="mb-4 w-full border border-neutral-300 px-3 py-3 text-base outline-none focus:border-[#64745f] focus:ring-2 focus:ring-[#dce5d7]" />
+          <input id="password" name="password" type="password" autoComplete="current-password" required aria-invalid={Boolean(error)} aria-describedby={error ? "login-error" : undefined} className={"mb-4 w-full border px-3 py-3 text-base outline-none focus:ring-2 focus:ring-[#dce5d7] " + (error ? "phaseone-invalid-password animate-[phaseone-shake_420ms_ease-in-out] border-red-600 focus:border-red-600" : "border-neutral-300 focus:border-[#64745f]")} />
 
-          {error && <p role="alert" className="mb-4 text-sm text-red-700">{error}</p>}
+          {error && <p id="login-error" role="alert" className="mb-4 text-sm font-medium text-red-700">{error}</p>}
 
           <button disabled={pending} className="w-full bg-[#26392c] px-4 py-3 text-sm font-semibold text-white hover:bg-[#344b39] disabled:opacity-50">
             {pending ? "Signing in…" : "Sign in"}
